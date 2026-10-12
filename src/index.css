@@ -1,14 +1,15 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Fonts */
-  --font-sans: "Inter Variable", -apple-system, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  /* Font sizes — generates text-xs, text-sm, text-base, text-lg, text-xl,
-     text-2xl, text-display-lg as real utility classes */
+  /* Font sizes: generates text-xs ... text-display-lg as real utilities */
   --text-xs: 12px;
   --text-xs--line-height: 1.4;
   --text-sm: 14px;
@@ -25,23 +26,24 @@
   --text-display-lg--line-height: 1.15;
   --text-display-lg--letter-spacing: -1px;
 
-  /* Radius — generates rounded-xs, rounded-sm, rounded-md, rounded-lg, rounded-xl */
+  /* Radius: generates rounded-xs ... rounded-xl (never go above xl) */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
 
-  /* Shadows — generates shadow-1, shadow-2, shadow-3 */
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.08);
+  /* Shadows: generates shadow-1/2/3. Real values live in :root / .dark */
+  --shadow-1: var(--sh-1);
+  --shadow-2: var(--sh-2);
+  --shadow-3: var(--sh-3);
 
-  /* Colors — generates bg-canvas, text-ink, border-hairline, bg-primary,
-     text-primary-hover, bg-success, bg-danger, etc. These point at the
-     CSS variables defined in :root / .dark below, so the SAME utility
-     class (e.g. bg-canvas) automatically resolves to the right value
-     per theme — components never need theme-conditional classes. */
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Colors: each utility (bg-canvas, text-ink, ...) resolves per theme
+     through the variables in :root / .dark, so components never need
+     dark: classes. */
   --color-canvas: var(--canvas);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -59,140 +61,103 @@
 
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
-  --color-primary-focus: var(--primary-focus);
+  --color-primary-focus: var(--primary);
 
   --color-success: var(--success);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+
+  --color-overlay: var(--overlay);
 }
 
-/* --------------------------------------------------------------------------
-   LIGHT MODE (default — no class needed on <html>)
-   Raw HSL values live here, one level below @theme, so both light and dark
-   can point the SAME @theme token (e.g. --color-canvas) at different real
-   values depending on which block is active.
-   -------------------------------------------------------------------------- */
+/* LIGHT (default) */
 :root {
-  --canvas: hsl(0 0% 100%);              /* #ffffff — page background */
-  --surface-1: hsl(0 0% 98%);            /* #fafafa — cards, panels */
-  --surface-2: hsl(240 4% 95%);          /* #f2f2f4 — featured/hovered cards */
-  --surface-3: hsl(240 5% 92%);          /* #e9e9ec — sub-nav, dropdowns */
-  --surface-4: hsl(240 6% 89%);          /* #e0e0e4 — deepest lifted surface */
+  color-scheme: light;
 
-  --hairline: hsl(240 9% 90%);           /* #e4e4e7 — default 1px borders */
-  --hairline-strong: hsl(240 6% 84%);    /* #d4d4d9 — input focus borders */
-  --hairline-tertiary: hsl(240 9% 93%);  /* #ececef — nested surface borders */
+  --canvas: hsl(220 14% 97%);
+  --surface-1: hsl(0 0% 100%);
+  --surface-2: hsl(220 14% 96%);
+  --surface-3: hsl(220 14% 93%);
+  --surface-4: hsl(220 13% 89%);
 
-  --ink: hsl(240 10% 10%);               /* #1a1a1f — headlines, emphasized body */
-  --ink-muted: hsl(240 5% 30%);          /* #4b4b52 — secondary text */
-  --ink-subtle: hsl(240 4% 45%);         /* #71717a — tertiary text, captions */
-  --ink-tertiary: hsl(240 4% 65%);       /* #a1a1aa — disabled, footnotes */
+  --hairline: hsl(220 13% 91%);
+  --hairline-strong: hsl(220 11% 80%);
+  --hairline-tertiary: hsl(220 14% 94%);
 
-  --primary: hsl(235 60% 64%);           /* #7170ff — constant across themes */
-  --primary-hover: hsl(235 100% 76%);    /* #828fff */
-  --primary-focus: hsl(235 47% 58%);     /* #5e69d1 */
+  --ink: hsl(224 25% 10%);
+  --ink-muted: hsl(220 9% 38%);
+  --ink-subtle: hsl(220 8% 46%);
+  --ink-tertiary: hsl(220 8% 62%);
 
-  --success: hsl(141 61% 41%);           /* #27a644 */
-  --danger: hsl(4 79% 63%);              /* #eb5757 */
+  --primary: hsl(243 70% 56%);
+  --primary-hover: hsl(243 70% 50%);
+
+  --success: hsl(152 60% 31%);
+  --danger: hsl(0 72% 48%);
+  --warning: hsl(38 92% 38%);
+  --info: hsl(212 90% 44%);
+
+  --overlay: hsl(224 25% 10% / 0.4);
+
+  --sh-1: 0 1px 2px hsl(220 30% 10% / 0.05);
+  --sh-2: 0 4px 12px -2px hsl(220 30% 10% / 0.08), 0 2px 4px -2px hsl(220 30% 10% / 0.04);
+  --sh-3: 0 16px 40px -8px hsl(220 30% 10% / 0.18), 0 4px 8px -4px hsl(220 30% 10% / 0.08);
 }
 
-/* --------------------------------------------------------------------------
-   DARK MODE (apply class="dark" to <html>)
-   -------------------------------------------------------------------------- */
+/* DARK (class="dark" on <html>). Surface ladder + hairlines, shadow only on level 3. */
 .dark {
-  --canvas: hsl(0 0% 3%);                /* #080808 */
-  --surface-1: hsl(210 12% 12%);         /* #191d20 */
-  --surface-2: hsl(210 12% 16%);
-  --surface-3: hsl(220 6% 22%);
-  --surface-4: hsl(220 6% 27%);
+  color-scheme: dark;
 
-  --hairline: hsl(220 4% 35%);           /* #585a5c */
-  --hairline-strong: hsl(220 6% 24%);    /* #383b3f */
-  --hairline-tertiary: hsl(220 4% 20%);
+  --canvas: hsl(228 20% 6%);
+  --surface-1: hsl(228 18% 9%);
+  --surface-2: hsl(228 16% 12%);
+  --surface-3: hsl(228 15% 15%);
+  --surface-4: hsl(228 14% 19%);
 
-  --ink: hsl(0 0% 100%);                 /* #ffffff */
-  --ink-muted: hsl(227 20% 82%);         /* #d2d7de */
-  --ink-subtle: hsl(0 0% 42%);           /* #6b6b6b */
-  --ink-tertiary: hsl(220 6% 58%);       /* #8b93a1 */
+  --hairline: hsl(228 14% 17%);
+  --hairline-strong: hsl(228 12% 27%);
+  --hairline-tertiary: hsl(228 14% 13%);
 
-  --primary: hsl(235 60% 64%);           /* unchanged */
-  --primary-hover: hsl(235 100% 76%);
-  --primary-focus: hsl(235 47% 58%);
+  --ink: hsl(220 15% 95%);
+  --ink-muted: hsl(220 10% 68%);
+  --ink-subtle: hsl(220 8% 56%);
+  --ink-tertiary: hsl(220 8% 44%);
 
-  --success: hsl(158 100% 36%);          /* #00ba7c */
-  --danger: hsl(4 79% 63%);
+  --primary: hsl(241 100% 72%);
+  --primary-hover: hsl(241 100% 78%);
 
-  --shadow-1: none;
-  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.15);
-  --shadow-3: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --success: hsl(152 55% 52%);
+  --danger: hsl(0 85% 68%);
+  --warning: hsl(38 90% 58%);
+  --info: hsl(212 95% 66%);
+
+  --overlay: hsl(228 30% 2% / 0.6);
+
+  --sh-1: none;
+  --sh-2: none;
+  --sh-3: 0 16px 40px -8px hsl(0 0% 0% / 0.6);
 }
 
-/* --------------------------------------------------------------------------
-   BASE LAYER
-   -------------------------------------------------------------------------- */
 @layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv01", "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
     @apply bg-canvas text-ink font-sans antialiased;
-    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: hsl(from var(--primary) h s l / 0.25);
   }
 }
-
-/* ==========================================================================
-   TYPOGRAPHY USAGE GUIDE
-   ==========================================================================
-   CLASS                          SIZE / WEIGHT        WHERE TO USE
-   ------------------------------ --------------------- --------------------------------
-   text-display-lg font-semibold  40px / 600            Page-level empty-state headlines
-   text-2xl font-semibold         28px / 600             Modal titles, page section headers
-   text-xl font-medium            22px / 500             Card titles (Project, Task detail)
-   text-lg font-normal            18px / 400             Lead/intro copy, onboarding text
-   text-base font-normal          16px / 400             Default body, form values, comments
-   text-sm font-normal            14px / 400             THE WORKHORSE — sidebar nav labels,
-                                                          table cells, button labels, Kanban
-                                                          task card titles, dropdown items
-   text-sm font-medium            14px / 500             Button labels, active nav item
-   text-xs font-normal            12px / 400             Captions, timestamps, helper/error
-                                                          text, badge/pill text
-   text-xs font-medium uppercase  12px / 500, tracked    Section eyebrows, status badges
-   font-mono text-xs              13px / 400 (mono)      Task IDs (#TF-142), code, API keys
-
-   RULES
-   - Never use more than 3–4 distinct sizes on a single screen.
-   - Headings: font-semibold (600). Body: font-normal (400).
-   - Use text-ink-muted / text-ink-subtle for secondary hierarchy instead of
-     a smaller font size — e.g. card metadata = text-sm text-ink-subtle,
-     not a smaller size at full ink color.
-   ========================================================================== */
-
-/* ==========================================================================
-   SPACING USAGE GUIDE (Tailwind's default 4px-based scale — no override needed)
-   ==========================================================================
-   p-1 (4px)   Icon-only button padding, tight badge padding
-   p-2 (8px)   Button/input vertical padding, compact list items
-   p-3 (12px)  Card internal gap between stacked elements
-   p-4 (16px)  Standard card padding, modal section padding, form field gaps
-   p-6 (24px)  Modal outer padding, page section padding
-   p-8 (32px)  Page-level container padding (desktop)
-   p-12 (48px) Major section breaks (empty states, rare)
-   ========================================================================== */
-
-/* ==========================================================================
-   RADIUS USAGE GUIDE
-   ==========================================================================
-   rounded-xs (4px)    Badges, status pills, small chips (priority tag)
-   rounded-sm (6px)    Inline tags, tooltips
-   rounded-md (8px)    ALL buttons, ALL form inputs, task cards
-   rounded-lg (12px)   Modals, dropdown menus, larger panels
-   rounded-xl (16px)   Full page panels (dashboard widget containers)
-   rounded-full        Avatars, user initials circles, dot indicators
-   ========================================================================== */
-
-/* ==========================================================================
-   ELEVATION USAGE GUIDE
-   ==========================================================================
-   LEVEL   LIGHT MODE               DARK MODE                    WHERE
-   flat    no shadow, no border     no shadow, no border         Body text, page bg
-   1       shadow-1 + hairline      surface-1 bg + hairline      Default cards, list rows
-   2       shadow-2                 surface-2 bg + hairline      Dropdowns, popovers
-   3       shadow-3                 surface-3/4 bg               Modals, dialogs
-   focus   2px ring, primary-focus @ 50% opacity — same both themes
-   ========================================================================== */
