@@ -5,8 +5,14 @@ import { VerifyEmailPage } from "@/pages/auth/VerifyEmailPage";
 import { ResendVerificationPage } from "@/pages/auth/ResendVerificationPage";
 import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
+import { OnboardingPage } from "@/pages/onboarding/OnboardingPage";
+import { DashboardPage } from "@/pages/DashboardPage";
+import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { PublicOnlyRoute } from "./PublicOnlyRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { RequireWorkspace } from "./RequireWorkspace";
+import { WorkspaceLayout } from "./WorkspaceLayout";
+import { WorkspaceRedirect } from "./WorkspaceRedirect";
 
 export const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/login" replace /> },
@@ -20,16 +26,41 @@ export const router = createBrowserRouter([
       { path: "/resend-verification", element: <ResendVerificationPage /> },
     ],
   },
-  
+
   { path: "/verify-email", element: <VerifyEmailPage /> },
   {
     element: <ProtectedRoute />,
     children: [
-      //   { path: "/dashboard", element: <DashboardPage /> },
-      //   { path: "/projects", element: <ProjectsPage /> },
-      //   { path: "/tasks", element: <MyTasksPage /> },
+      // create workspace (also reachable by users who already have one)
+      { path: "/onboarding", element: <OnboardingPage /> },
+      {
+        // everything below needs at least one workspace
+        element: <RequireWorkspace />,
+        children: [
+          // opens last used workspace
+          { path: "/dashboard", element: <WorkspaceRedirect /> },
+          {
+            path: "/w/:slug",
+            element: <WorkspaceLayout />,
+            children: [
+              { index: true, element: <Navigate to="dashboard" replace /> },
+              { path: "dashboard", element: <DashboardPage />, handle: { title: "Dashboard" } },
+              {
+                path: "members",
+                element: <PlaceholderPage title="Members" />,
+                handle: { title: "Members" },
+              },
+              {
+                path: "settings",
+                element: <PlaceholderPage title="Settings" />,
+                handle: { title: "Settings" },
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
- 
+
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
