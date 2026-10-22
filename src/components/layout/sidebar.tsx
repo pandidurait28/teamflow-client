@@ -1,106 +1,154 @@
 import { useState } from "react"
 import { NavLink } from "react-router"
-import { LayoutDashboard, Users, Settings, PanelLeftClose, PanelLeftOpen } from "lucide-react"
+import {
+  ChevronDown,
+  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  Users,
+  type LucideIcon,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher"
+import { UserMenu } from "@/components/layout/user-menu"
 import type { WorkspaceMembership } from "@/features/workspace/types"
 
-const COLLAPSE_KEY = "teamflow-sidebar-collapsed"
-
-// add new pages here
-const NAV_ITEMS = [
-    { to: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { to: "members", label: "Members", icon: Users },
-    { to: "settings", label: "Settings", icon: Settings },
-]
-
-function readCollapsed() {
-    try {
-        return localStorage.getItem(COLLAPSE_KEY) === "1"
-    } catch {
-        return false
-    }
+interface NavItem {
+  to: string
+  label: string
+  icon: LucideIcon
 }
 
-export function Sidebar({ workspace }: { workspace: WorkspaceMembership }) {
-    const [collapsed, setCollapsed] = useState(readCollapsed)
+interface NavGroup {
+  // no title = always visible, no heading
+  title?: string
+  items: NavItem[]
+}
 
-    const toggle = () => {
-        setCollapsed((prev) => {
-            try {
-                localStorage.setItem(COLLAPSE_KEY, prev ? "0" : "1")
-            } catch {
-                // storage blocked, ignore
-            }
-            return !prev
-        })
-    }
+// add new pages and groups here
+const NAV_GROUPS: NavGroup[] = [
+  { items: [{ to: "dashboard", label: "Dashboard", icon: LayoutDashboard }] },
+  {
+    title: "Workspace",
+    items: [
+      { to: "members", label: "Members", icon: Users },
+      { to: "settings", label: "Settings", icon: Settings },
+    ],
+  },
+]
 
-    return (
-        <aside
-            className={cn(
-                "flex shrink-0 flex-col border-r border-hairline bg-canvas transition-[width] duration-150 ease-out motion-reduce:transition-none",
-                collapsed ? "w-14" : "w-60"
-            )}
+interface SidebarProps {
+  workspace: WorkspaceMembership
+  collapsed: boolean
+  onToggle: () => void
+}
+
+function NavRow({ item, slug, collapsed }: { item: NavItem; slug: string; collapsed: boolean }) {
+  const Icon = item.icon
+
+  return (
+    <NavLink
+      to={`/w/${slug}/${item.to}`}
+      title={collapsed ? item.label : undefined}
+      className={({ isActive }) =>
+        cn(
+          "rounded-md outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary-focus/50",
+          collapsed
+            ? "flex flex-col items-center gap-1 px-1 py-1.5 text-xs"
+            : "flex h-8 items-center gap-2.5 px-2 text-sm",
+          isActive
+            ? "bg-surface-3 text-ink"
+            : "text-ink-muted hover:bg-surface-3/50 hover:text-ink"
+        )
+      }
+    >
+      <Icon className="size-4 shrink-0" strokeWidth={1.5} />
+      <span className={cn("truncate", collapsed && "w-full text-center")}>{item.label}</span>
+    </NavLink>
+  )
+}
+
+// collapsible group with a small heading
+function NavSection({ group, slug }: { group: NavGroup; slug: string }) {
+  const [open, setOpen] = useState(true)
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-7 items-center gap-1 rounded-md px-2 text-sm text-ink-subtle outline-none transition-colors duration-150 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary-focus/50"
+      >
+        {group.title}
+        <ChevronDown
+          className={cn("size-3 transition-transform duration-150", !open && "-rotate-90")}
+          strokeWidth={2}
+        />
+      </button>
+      {open && group.items.map((item) => <NavRow key={item.to} item={item} slug={slug} collapsed={false} />)}
+    </div>
+  )
+}
+
+export function Sidebar({ workspace, collapsed, onToggle }: SidebarProps) {
+  return (
+    <aside
+      className={cn(
+        "flex shrink-0 flex-col bg-canvas transition-[width] duration-150 ease-out motion-reduce:transition-none",
+        collapsed ? "w-[4.5rem]" : "w-60"
+      )}
+    >
+      <div className={cn("flex h-12 shrink-0 items-center", collapsed ? "justify-center" : "px-3")}>
+        <WorkspaceSwitcher workspace={workspace} collapsed={collapsed} />
+      </div>
+
+      <nav
+        aria-label="Main"
+        className={cn("flex flex-1 flex-col overflow-y-auto", collapsed ? "gap-1 px-2 pt-2" : "gap-4 px-3 pt-2")}
+      >
+        {NAV_GROUPS.map((group, i) =>
+          collapsed ? (
+            // rail: all items, icon over label
+            group.items.map((item) => (
+              <NavRow key={item.to} item={item} slug={workspace.slug} collapsed />
+            ))
+          ) : group.title ? (
+            <NavSection key={group.title} group={group} slug={workspace.slug} />
+          ) : (
+            <div key={i} className="flex flex-col gap-0.5">
+              {group.items.map((item) => (
+                <NavRow key={item.to} item={item} slug={workspace.slug} collapsed={false} />
+              ))}
+            </div>
+          )
+        )}
+      </nav>
+
+      <div
+        className={cn(
+          "flex shrink-0 items-center p-3",
+          collapsed ? "flex-col gap-2" : "gap-1"
+        )}
+      >
+        <UserMenu collapsed={collapsed} />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={onToggle}
         >
-            <div className="flex h-12 shrink-0 items-center border-b border-hairline px-3">
-                <WorkspaceSwitcher workspace={workspace} collapsed={collapsed} />
-            </div>
-
-            <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5 p-3">
-                {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-                    <NavLink
-                        key={to}
-                        to={`/w/${workspace.slug}/${to}`}
-                        aria-label={collapsed ? label : undefined}
-                        title={collapsed ? label : undefined}
-                        className={({ isActive }) =>
-                            cn(
-                                "relative flex h-8 items-center gap-2 rounded-md px-2 text-sm text-ink-muted transition-colors duration-150",
-                                "outline-none hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary-focus/50",
-                                collapsed && "justify-center px-0",
-                                isActive && "bg-surface-2 font-medium text-ink"
-                            )
-                        }
-                    >
-                        {({ isActive }) => (
-                            <>
-                                {isActive && (
-                                    <span className="absolute top-1.5 left-0 h-5 w-0.5 rounded-full bg-primary" />
-                                )}
-                                <Icon
-                                    className={cn("size-4", isActive ? "text-ink" : "text-ink-subtle")}
-                                    strokeWidth={1.5}
-                                />
-                                {!collapsed && <span className="truncate">{label}</span>}
-                            </>
-                        )}
-                    </NavLink>
-                ))}
-            </nav>
-
-            <div className="shrink-0 border-t border-hairline p-3">
-                <button
-                    type="button"
-                    onClick={toggle}
-                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    className={cn(
-                        "flex h-8 items-center gap-2 rounded-md px-2 text-sm text-ink-muted transition-colors duration-150",
-                        "outline-none hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary-focus/50",
-                        collapsed ? "w-8 justify-center px-0" : "w-full"
-                    )}
-                >
-                    {collapsed ? (
-                        <PanelLeftOpen className="size-4" strokeWidth={1.5} />
-                    ) : (
-                        <>
-                            <PanelLeftClose className="size-4" strokeWidth={1.5} />
-                            <span>Collapse</span>
-                        </>
-                    )}
-                </button>
-            </div>
-        </aside>
-    )
+          {collapsed ? (
+            <PanelLeftOpen className="size-4 text-ink-muted" strokeWidth={1.5} />
+          ) : (
+            <PanelLeftClose className="size-4 text-ink-muted" strokeWidth={1.5} />
+          )}
+        </Button>
+      </div>
+    </aside>
+  )
 }

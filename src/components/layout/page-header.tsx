@@ -11,7 +11,7 @@ function PageHeader({ title, count, actions }: PageHeaderProps) {
     return (
         <header className="flex h-14 items-center justify-between border-b border-hairline px-6">
             <div className="flex items-center gap-3">
-                <h1 className="text-xl font-medium text-ink">{title}</h1>
+                <h1 className="text-md font-medium text-ink">{title}</h1>
                 {count !== undefined && (
                     <span className="text-sm tabular-nums text-ink-subtle">{count}</span>
                 )}
