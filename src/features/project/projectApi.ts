@@ -1,5 +1,11 @@
 import { axiosInstance } from "@/api/axiosInstance";
-import type { ProjectDetail, ProjectMember, ProjectStatus, ProjectSummary } from "@/features/project/types";
+import type {
+  ProjectDetail,
+  ProjectLabel,
+  ProjectMember,
+  ProjectStatus,
+  ProjectSummary,
+} from "@/features/project/types";
 
 const base = (workspaceId: string) => `/workspaces/${workspaceId}/projects`;
 
@@ -62,4 +68,25 @@ export async function removeProjectMember(
   userId: string
 ): Promise<void> {
   await axiosInstance.delete(`${base(workspaceId)}/${projectId}/members/${userId}`);
+}
+
+// list labels
+export async function listLabels(workspaceId: string, projectId: string): Promise<ProjectLabel[]> {
+  const response = await axiosInstance.get(`${base(workspaceId)}/${projectId}/labels`);
+  return response.data;
+}
+
+// create label
+export async function createLabel(
+  workspaceId: string,
+  projectId: string,
+  input: { name: string; color: string }
+): Promise<ProjectLabel> {
+  const response = await axiosInstance.post(`${base(workspaceId)}/${projectId}/labels`, input);
+  return response.data;
+}
+
+// delete label
+export async function deleteLabel(workspaceId: string, projectId: string, labelId: string): Promise<void> {
+  await axiosInstance.delete(`${base(workspaceId)}/${projectId}/labels/${labelId}`);
 }

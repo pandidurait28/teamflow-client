@@ -38,3 +38,9 @@ export interface ProjectMember {
   isCreator: boolean;
   joinedAt: string;
 }
+
+export interface ProjectLabel {
+  labelId: string;
+  name: string;
+  color: string;
+}

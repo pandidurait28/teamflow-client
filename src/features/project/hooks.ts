@@ -8,9 +8,12 @@ import {
   listProjectMembers,
   addProjectMember,
   removeProjectMember,
+  listLabels,
+  createLabel,
+  deleteLabel,
 } from "@/features/project/projectApi";
 import { listMembers } from "@/features/workspace/workspaceApi";
-import type { ProjectDetail, ProjectMember, ProjectStatus } from "@/features/project/types";
+import type { ProjectDetail, ProjectLabel, ProjectMember, ProjectStatus } from "@/features/project/types";
 import type { ApiClientError } from "@/api/axiosInstance";
 
 export const projectKeys = {
@@ -18,6 +21,7 @@ export const projectKeys = {
   list: (workspaceId: string, archived: boolean) => ["projects", workspaceId, "list", archived] as const,
   detail: (workspaceId: string, projectId: string) => ["projects", workspaceId, "detail", projectId] as const,
   members: (workspaceId: string, projectId: string) => ["projects", workspaceId, "members", projectId] as const,
+  labels: (workspaceId: string, projectId: string) => ["projects", workspaceId, "labels", projectId] as const,
 };
 
 // list projects
@@ -130,5 +134,39 @@ export function useWorkspaceMembers(workspaceId: string, enabled = true) {
     queryKey: ["workspace-members", workspaceId],
     queryFn: () => listMembers(workspaceId),
     enabled,
+  });
+}
+
+// labels of a project
+export function useLabels(workspaceId: string, projectId: string) {
+  return useQuery({
+    queryKey: projectKeys.labels(workspaceId, projectId),
+    queryFn: () => listLabels(workspaceId, projectId),
+  });
+}
+
+// create label
+export function useCreateLabel(
+  workspaceId: string,
+  projectId: string,
+  options?: UseMutationOptions<ProjectLabel, ApiClientError, { name: string; color: string }>
+) {
+  return useProjectMutation(workspaceId, (input) => createLabel(workspaceId, projectId, input), options);
+}
+
+// delete label, cards lose the chip so the task lists refresh too
+export function useDeleteLabel(
+  workspaceId: string,
+  projectId: string,
+  options?: UseMutationOptions<void, ApiClientError, string>
+) {
+  const queryClient = useQueryClient();
+
+  return useProjectMutation(workspaceId, (labelId) => deleteLabel(workspaceId, projectId, labelId), {
+    ...options,
+    onSuccess: (...args) => {
+      void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
+      return options?.onSuccess?.(...args);
+    },
   });
 }

@@ -106,42 +106,42 @@ export function ProjectsPage() {
             <tbody>
               {isPending
                 ? Array.from({ length: 5 }, (_, i) => (
-                    <tr key={i} className="h-9 border-b border-hairline">
-                      <td className="px-3"><Skeleton className="h-3 w-48" /></td>
-                      <td className="px-3"><Skeleton className="h-3 w-16" /></td>
-                      <td className="px-3"><Skeleton className="ml-auto h-3 w-6" /></td>
-                      <td className="px-3"><Skeleton className="ml-auto h-3 w-6" /></td>
-                      <td className="px-3"><Skeleton className="h-3 w-20" /></td>
-                    </tr>
-                  ))
+                  <tr key={i} className="h-9 border-b border-hairline">
+                    <td className="px-3"><Skeleton className="h-3 w-48" /></td>
+                    <td className="px-3"><Skeleton className="h-3 w-16" /></td>
+                    <td className="px-3"><Skeleton className="ml-auto h-3 w-6" /></td>
+                    <td className="px-3"><Skeleton className="ml-auto h-3 w-6" /></td>
+                    <td className="px-3"><Skeleton className="h-3 w-20" /></td>
+                  </tr>
+                ))
                 : projects.map((project) => (
-                    <tr
-                      key={project.projectId}
-                      onClick={() => navigate(`/w/${workspace.slug}/projects/${project.projectId}/board`)}
-                      className="h-9 cursor-pointer border-b border-hairline transition-colors duration-150 hover:bg-surface-2"
-                    >
-                      <td className="max-w-0 px-3">
-                        <div className="flex items-baseline gap-2">
-                          <Link
-                            to={`/w/${workspace.slug}/projects/${project.projectId}/board`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="shrink-0 font-medium text-ink outline-none focus-visible:underline"
-                          >
-                            {project.name}
-                          </Link>
-                          {project.description && (
-                            <span className="truncate text-xs text-ink-subtle">{project.description}</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-3">
-                        <ProjectStatusBadge status={project.status} archived={project.isArchived} />
-                      </td>
-                      <td className="px-3 text-right tabular-nums text-ink-muted">{project.memberCount}</td>
-                      <td className="px-3 text-right tabular-nums text-ink-muted">{project.taskCount}</td>
-                      <td className="px-3 text-ink-muted">{formatRelative(project.updatedAt)}</td>
-                    </tr>
-                  ))}
+                  <tr
+                    key={project.projectId}
+                    onClick={() => navigate(`/w/${workspace.slug}/projects/${project.projectId}/board`)}
+                    className="h-9 cursor-pointer border-b border-hairline transition-colors duration-150 hover:bg-surface-2"
+                  >
+                    <td className="max-w-0 px-3">
+                      <div className="flex items-baseline gap-2">
+                        <Link
+                          to={`/w/${workspace.slug}/projects/${project.projectId}/board`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="shrink-0 font-medium text-ink outline-none focus-visible:underline"
+                        >
+                          {project.name}
+                        </Link>
+                        {project.description && (
+                          <span className="truncate text-xs text-ink-subtle">{project.description}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-3">
+                      <ProjectStatusBadge status={project.status} archived={project.isArchived} />
+                    </td>
+                    <td className="px-3 text-right tabular-nums text-ink-muted">{project.memberCount}</td>
+                    <td className="px-3 text-right tabular-nums text-ink-muted">{project.taskCount}</td>
+                    <td className="px-3 text-ink-muted">{formatRelative(project.updatedAt)}</td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>

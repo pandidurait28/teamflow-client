@@ -8,6 +8,7 @@ import { TextareaField } from "@/components/fields/textareafield";
 import { SelectField } from "@/components/fields/selectfield";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { LabelsSection } from "@/features/project/components/labels-section";
 import { useDeleteProject, useUpdateProject } from "@/features/project/hooks";
 import { projectSettingsSchema, type ProjectSettingsInput } from "@/features/project/schemas";
 import { useCurrentProject } from "@/features/project/useCurrentProject";
@@ -134,6 +135,9 @@ export function ProjectSettingsPage() {
           </div>
         </form>
       </section>
+
+      {/* labels */}
+      <LabelsSection workspaceId={workspace.workspaceId} projectId={project.projectId} />
 
       {/* archive */}
       <section className="mt-6 border-t border-hairline pt-6">
