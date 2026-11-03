@@ -8,10 +8,15 @@ import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { OnboardingPage } from "@/pages/onboarding/OnboardingPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
+import { ProjectsPage } from "@/pages/projects/ProjectsPage";
+import { ProjectBoardPage } from "@/pages/projects/ProjectBoardPage";
+import { ProjectMembersPage } from "@/pages/projects/ProjectMembersPage";
+import { ProjectSettingsPage } from "@/pages/projects/ProjectSettingsPage";
 import { PublicOnlyRoute } from "./PublicOnlyRoute";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RequireWorkspace } from "./RequireWorkspace";
-import { WorkspaceLayout } from "./WorkspaceLayout";
+import { WorkspaceLayout } from "@/layouts/WorkspaceLayout";
+import { ProjectLayout } from "@/layouts/ProjectLayout";
 import { WorkspaceRedirect } from "./WorkspaceRedirect";
 
 export const router = createBrowserRouter([
@@ -45,6 +50,17 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="dashboard" replace /> },
               { path: "dashboard", element: <DashboardPage />, handle: { title: "Dashboard" } },
+              { path: "projects", element: <ProjectsPage />, handle: { title: "Projects" } },
+              {
+                path: "projects/:projectId",
+                element: <ProjectLayout />,
+                children: [
+                  { index: true, element: <Navigate to="board" replace /> },
+                  { path: "board", element: <ProjectBoardPage /> },
+                  { path: "members", element: <ProjectMembersPage /> },
+                  { path: "settings", element: <ProjectSettingsPage /> },
+                ],
+              },
               {
                 path: "members",
                 element: <PlaceholderPage title="Members" />,
