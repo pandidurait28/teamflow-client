@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// same rules as the backend
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const createWorkspaceSchema = z.object({
@@ -26,7 +25,7 @@ export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
 
 export const inviteRowSchema = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email address"),
-  role: z.enum(["SUPER_ADMIN", "MANAGER", "MEMBER"]),
+  roleId: z.string().uuid("Select a role"),
 });
 
 export type InviteRowInput = z.infer<typeof inviteRowSchema>;

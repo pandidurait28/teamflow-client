@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { clearCredentials } from "@/features/auth/authSlice"
 import { useLogout } from "@/features/auth/hooks"
-import { assignableRoles, ROLE_LABEL } from "@/features/workspace/utils"
+import { hasPermission, P } from "@/features/rbac/permissions"
 import { queryClient } from "@/lib/query-client"
 import type { WorkspaceMembership } from "@/features/workspace/types"
 
@@ -32,8 +32,7 @@ export function WorkspaceSwitcher({ workspace, collapsed }: WorkspaceSwitcherPro
   const memberships = useAppSelector((state) => state.auth.user?.memberships) ?? []
   const base = `/w/${workspace.slug}`
 
-  // admins and managers can invite, everyone else just sees the list
-  const canInvite = assignableRoles(workspace.role).length > 0
+  const canInvite = hasPermission(workspace, P.inviteCreate)
 
   // sign out, then clear everything even if the request fails
   const logout = useLogout({
@@ -87,7 +86,7 @@ export function WorkspaceSwitcher({ workspace, collapsed }: WorkspaceSwitcherPro
                   <WorkspaceMark name={m.name} logoUrl={m.logoUrl} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm leading-4 text-ink">{m.name}</span>
-                    <span className="text-xs leading-4 text-ink-subtle">{ROLE_LABEL[m.role]}</span>
+                    <span className="text-xs leading-4 text-ink-subtle">{m.role.name}</span>
                   </span>
                 </DropdownMenuRadioItem>
               ))}

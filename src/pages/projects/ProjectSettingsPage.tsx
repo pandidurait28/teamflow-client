@@ -12,7 +12,8 @@ import { LabelsSection } from "@/features/project/components/labels-section";
 import { useDeleteProject, useUpdateProject } from "@/features/project/hooks";
 import { projectSettingsSchema, type ProjectSettingsInput } from "@/features/project/schemas";
 import { useCurrentProject } from "@/features/project/useCurrentProject";
-import { canManageProjects, PROJECT_STATUS_OPTIONS } from "@/features/project/utils";
+import { PROJECT_STATUS_OPTIONS } from "@/features/project/utils";
+import { hasPermission, P } from "@/features/rbac/permissions";
 import { useCurrentWorkspace } from "@/features/workspace/useCurrentWorkspace";
 import type { ApiClientError } from "@/api/axiosInstance";
 
@@ -23,8 +24,8 @@ export function ProjectSettingsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const listPath = `/w/${workspace.slug}/projects`;
-  const canManage = canManageProjects(workspace.role);
-  const canDelete = workspace.role === "SUPER_ADMIN";
+  const canManage = hasPermission(workspace, P.projectUpdate);
+  const canDelete = hasPermission(workspace, P.projectDelete);
 
   const {
     register,

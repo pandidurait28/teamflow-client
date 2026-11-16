@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from "@/features/workspace/types";
+import type { RoleSummary } from "@/features/workspace/types";
 
 export type ProjectStatus = "active" | "on_hold" | "completed";
 
@@ -34,7 +34,7 @@ export interface ProjectMember {
   lastName: string | null;
   email: string;
   avatarUrl: string | null;
-  workspaceRole: WorkspaceRole;
+  workspaceRole: RoleSummary | null;
   isCreator: boolean;
   joinedAt: string;
 }

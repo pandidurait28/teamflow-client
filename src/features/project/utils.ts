@@ -1,10 +1,4 @@
-import type { WorkspaceRole } from "@/features/workspace/types";
 import type { ProjectStatus } from "@/features/project/types";
-
-// admins and managers manage projects
-export function canManageProjects(role: WorkspaceRole): boolean {
-  return role === "SUPER_ADMIN" || role === "MANAGER";
-}
 
 export const PROJECT_STATUS_OPTIONS: { value: ProjectStatus; label: string }[] = [
   { value: "active", label: "Active" },

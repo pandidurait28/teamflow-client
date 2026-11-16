@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ProjectStatusBadge } from "@/features/project/components/status-badge";
 import { useProject } from "@/features/project/hooks";
 import type { ProjectOutletContext } from "@/features/project/useCurrentProject";
-import { canManageProjects } from "@/features/project/utils";
+import { hasPermission, P } from "@/features/rbac/permissions";
 import { useCurrentWorkspace } from "@/features/workspace/useCurrentWorkspace";
 import type { ApiClientError } from "@/api/axiosInstance";
 
@@ -60,7 +60,7 @@ export function ProjectLayout() {
   const tabs = [
     { to: `${base}/board`, label: "Board" },
     { to: `${base}/members`, label: "Members" },
-    ...(canManageProjects(workspace.role) ? [{ to: `${base}/settings`, label: "Settings" }] : []),
+    ...(hasPermission(workspace, P.projectUpdate) ? [{ to: `${base}/settings`, label: "Settings" }] : []),
   ];
 
   const context: ProjectOutletContext = { workspace, project };

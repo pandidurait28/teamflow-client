@@ -1,4 +1,7 @@
-export type WorkspaceRole = "SUPER_ADMIN" | "MANAGER" | "MEMBER";
+export interface RoleSummary {
+  roleId: string;
+  name: string;
+}
 
 export interface WorkspaceMembership {
   workspaceId: string;
@@ -8,7 +11,9 @@ export interface WorkspaceMembership {
   timezone: string;
   ownerId: string;
   createdAt?: string;
-  role: WorkspaceRole;
+  role: RoleSummary;
+  isOwner: boolean;
+  permissions: string[];
   joinedAt: string;
 }
 
@@ -34,11 +39,16 @@ export interface InviteMemberResponse {
 
 export type ResendInviteResponse = InviteMemberResponse;
 
+export interface InviteMemberInput {
+  email: string;
+  roleId?: string;
+}
+
 export interface InvitePreview {
   workspaceName: string;
   workspaceLogoUrl: string | null;
   email: string;
-  role: WorkspaceRole;
+  role: string;
   invitedByName: string;
   expiresAt: string;
 }
@@ -46,7 +56,7 @@ export interface InvitePreview {
 export interface AcceptInviteResponse {
   message: string;
   workspaceId: string;
-  role: WorkspaceRole;
+  role: RoleSummary;
   workspace: WorkspaceSummary;
 }
 
@@ -56,7 +66,7 @@ export interface WorkspaceMember {
   lastName: string | null;
   email: string;
   avatarUrl?: string | null;
-  role: WorkspaceRole;
+  role: RoleSummary;
   joinedAt: string;
   isOwner: boolean;
 }
@@ -64,7 +74,7 @@ export interface WorkspaceMember {
 export interface PendingInvite {
   inviteId: string;
   email: string;
-  role: WorkspaceRole;
+  role: RoleSummary;
   expiresAt: string;
   createdAt: string;
   invitedBy: { userId: string; firstName: string; lastName: string | null };

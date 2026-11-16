@@ -5,17 +5,19 @@ import { toast } from "sonner";
 import { TextField } from "@/components/fields/textfield";
 import { SelectField } from "@/components/fields/selectfield";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { useRoles } from "@/features/rbac/hooks";
+import { grantableRoles } from "@/features/rbac/utils";
+import type { RoleView } from "@/features/rbac/types";
 import { useInviteMember } from "@/features/workspace/hooks";
 import { inviteRowSchema } from "@/features/workspace/schemas";
-import { assignableRoles, ROLE_LABEL } from "@/features/workspace/utils";
-import type { WorkspaceMembership, WorkspaceRole } from "@/features/workspace/types";
+import type { WorkspaceMembership } from "@/features/workspace/types";
 import type { ApiClientError } from "@/api/axiosInstance";
 
-type Row = { email: string; role: WorkspaceRole };
+type Row = { email: string; roleId: string };
 type FormValues = { invites: Row[] };
 
 const MAX_ROWS = 10;
-const emptyRow = (): Row => ({ email: "", role: "MEMBER" });
 
 interface InviteTeammatesStepProps {
     workspace: WorkspaceMembership;
@@ -23,7 +25,43 @@ interface InviteTeammatesStepProps {
 }
 
 export function InviteTeammatesStep({ workspace, onDone }: InviteTeammatesStepProps) {
-    const roles = assignableRoles(workspace.role);
+    const { data: roles, isPending, isError } = useRoles(workspace.workspaceId);
+
+    if (isPending) {
+        return (
+            <div className="mt-6 flex justify-center">
+                <Spinner />
+            </div>
+        );
+    }
+
+    const options = grantableRoles(workspace, roles ?? []);
+
+    if (isError || options.length === 0) {
+        return (
+            <div className="mt-6 flex flex-col gap-4">
+                <p className="text-sm text-ink-muted">
+                    {isError
+                        ? "Couldn't load roles. You can invite teammates later."
+                        : "You don't have permission to invite teammates."}
+                </p>
+                <Button type="button" variant="ghost" size="lg" className="w-full" onClick={onDone}>
+                    Skip for now
+                </Button>
+            </div>
+        );
+    }
+
+    return <InviteForm workspace={workspace} roles={options} onDone={onDone} />;
+}
+
+interface InviteFormProps extends InviteTeammatesStepProps {
+    roles: RoleView[];
+}
+
+function InviteForm({ workspace, roles, onDone }: InviteFormProps) {
+    const defaultRoleId = (roles.find((role) => role.isDefault) ?? roles[0]).roleId;
+    const emptyRow = (): Row => ({ email: "", roleId: defaultRoleId });
     const inviteMutation = useInviteMember(workspace.workspaceId);
 
     const [sending, setSending] = useState(false);
@@ -62,7 +100,7 @@ export function InviteTeammatesStep({ workspace, onDone }: InviteTeammatesStepPr
         let hasLocalError = false;
 
         for (const row of filled) {
-            const parsed = inviteRowSchema.safeParse({ email: row.email, role: row.role });
+            const parsed = inviteRowSchema.safeParse({ email: row.email, roleId: row.roleId });
             if (!parsed.success) {
                 setError(`invites.${row.index}.email`, { message: "Invalid email address" });
                 hasLocalError = true;
@@ -128,7 +166,7 @@ export function InviteTeammatesStep({ workspace, onDone }: InviteTeammatesStepPr
                     return (
                         <div
                             key={field.id}
-                            className="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-start gap-2"
+                            className="grid grid-cols-[minmax(0,1fr)_9rem_auto] items-start gap-2"
                         >
                             <TextField
                                 type="email"
@@ -139,10 +177,10 @@ export function InviteTeammatesStep({ workspace, onDone }: InviteTeammatesStepPr
                                 error={rowError}
                                 {...register(`invites.${i}.email`)}
                             />
-                            <SelectField aria-label={`Teammate ${i + 1} role`} {...register(`invites.${i}.role`)}>
+                            <SelectField aria-label={`Teammate ${i + 1} role`} {...register(`invites.${i}.roleId`)}>
                                 {roles.map((role) => (
-                                    <option key={role} value={role}>
-                                        {ROLE_LABEL[role]}
+                                    <option key={role.roleId} value={role.roleId}>
+                                        {role.name}
                                     </option>
                                 ))}
                             </SelectField>

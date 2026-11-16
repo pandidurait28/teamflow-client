@@ -1,5 +1,3 @@
-import type { WorkspaceRole } from "@/features/workspace/types";
-
 // turn a name into a slug suggestion
 export function slugify(name: string): string {
   return name
@@ -29,16 +27,3 @@ export function getTimezones(): string[] {
     return ["UTC"];
   }
 }
-
-// roles the caller can invite, mirrors backend canAssignRole
-export function assignableRoles(callerRole: WorkspaceRole): WorkspaceRole[] {
-  if (callerRole === "SUPER_ADMIN") return ["SUPER_ADMIN", "MANAGER", "MEMBER"];
-  if (callerRole === "MANAGER") return ["MEMBER"];
-  return [];
-}
-
-export const ROLE_LABEL: Record<WorkspaceRole, string> = {
-  SUPER_ADMIN: "Super admin",
-  MANAGER: "Manager",
-  MEMBER: "Member",
-};

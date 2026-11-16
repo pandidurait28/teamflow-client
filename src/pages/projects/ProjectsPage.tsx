@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { CreateProjectDialog } from "@/pages/projects/Createprojectdialog";
 import { ProjectStatusBadge } from "@/features/project/components/status-badge";
 import { useProjects } from "@/features/project/hooks";
-import { canManageProjects } from "@/features/project/utils";
+import { hasPermission, P } from "@/features/rbac/permissions";
 import { useCurrentWorkspace } from "@/features/workspace/useCurrentWorkspace";
 import { formatRelative } from "@/lib/format";
 
@@ -23,7 +23,7 @@ export function ProjectsPage() {
   const [showArchived, setShowArchived] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
-  const canManage = canManageProjects(workspace.role);
+  const canManage = hasPermission(workspace, P.projectCreate);
   const { data: projects, isPending, isError, refetch } = useProjects(workspace.workspaceId, showArchived);
 
   const newProjectButton = canManage && (

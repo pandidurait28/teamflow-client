@@ -8,9 +8,9 @@ import {
 } from "@/features/workspace/workspaceApi";
 import type {
   WorkspaceMembership,
-  WorkspaceRole,
   InviteMemberResponse,
   AcceptInviteResponse,
+  InviteMemberInput,
 } from "@/features/workspace/types";
 import type { CreateWorkspaceInput } from "@/features/workspace/schemas";
 import type { ApiClientError } from "@/api/axiosInstance";
@@ -54,14 +54,10 @@ export function useAcceptInvite(
 // invite member
 export function useInviteMember(
   workspaceId: string,
-  options?: UseMutationOptions<
-    InviteMemberResponse,
-    ApiClientError,
-    { email: string; role: WorkspaceRole }
-  >
+  options?: UseMutationOptions<InviteMemberResponse, ApiClientError, InviteMemberInput>
 ) {
   return useMutation({
-    mutationFn: (input: { email: string; role: WorkspaceRole }) => inviteMember(workspaceId, input),
+    mutationFn: (input: InviteMemberInput) => inviteMember(workspaceId, input),
     ...options,
   });
 }

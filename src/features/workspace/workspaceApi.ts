@@ -1,7 +1,6 @@
 import { axiosInstance } from "@/api/axiosInstance";
 import type {
   WorkspaceMembership,
-  WorkspaceRole,
   SlugAvailableResponse,
   InviteMemberResponse,
   ResendInviteResponse,
@@ -9,6 +8,7 @@ import type {
   AcceptInviteResponse,
   WorkspaceMember,
   PendingInvite,
+  InviteMemberInput,
 } from "@/features/workspace/types";
 import type { CreateWorkspaceInput } from "@/features/workspace/schemas";
 
@@ -66,9 +66,9 @@ export async function removeMember(workspaceId: string, userId: string): Promise
 export async function changeMemberRole(
   workspaceId: string,
   userId: string,
-  role: WorkspaceRole
+  roleId: string
 ): Promise<unknown> {
-  const response = await axiosInstance.patch(`/workspaces/${workspaceId}/members/${userId}/role`, { role });
+  const response = await axiosInstance.patch(`/workspaces/${workspaceId}/members/${userId}/role`, { roleId });
   return response.data;
 }
 
@@ -81,7 +81,7 @@ export async function listInvites(workspaceId: string): Promise<PendingInvite[]>
 // invite member
 export async function inviteMember(
   workspaceId: string,
-  input: { email: string; role: WorkspaceRole }
+  input: InviteMemberInput
 ): Promise<InviteMemberResponse> {
   const response = await axiosInstance.post(`/workspaces/${workspaceId}/invites`, input);
   return response.data;

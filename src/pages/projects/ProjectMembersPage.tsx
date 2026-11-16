@@ -17,9 +17,8 @@ import { AddProjectMemberDialog } from "@/pages/projects/AddProjectMemberDialog"
 import { useProjectMembers, useRemoveProjectMember } from "@/features/project/hooks";
 import type { ProjectMember } from "@/features/project/types";
 import { useCurrentProject } from "@/features/project/useCurrentProject";
-import { canManageProjects } from "@/features/project/utils";
+import { hasPermission, P } from "@/features/rbac/permissions";
 import { useCurrentWorkspace } from "@/features/workspace/useCurrentWorkspace";
-import { ROLE_LABEL } from "@/features/workspace/utils";
 import { formatDate } from "@/lib/format";
 import type { ApiClientError } from "@/api/axiosInstance";
 
@@ -34,7 +33,8 @@ export function ProjectMembersPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [toRemove, setToRemove] = useState<ProjectMember | null>(null);
 
-  const canManage = canManageProjects(workspace.role);
+  const canAdd = hasPermission(workspace, P.projectMemberAdd);
+  const canRemove = hasPermission(workspace, P.projectMemberRemove);
   const { data: members, isPending, isError, refetch } = useProjectMembers(
     workspace.workspaceId,
     project.projectId
@@ -73,7 +73,7 @@ export function ProjectMembersPage() {
           <span className="tabular-nums">{members?.length ?? project.memberCount}</span>{" "}
           {(members?.length ?? project.memberCount) === 1 ? "member" : "members"}
         </span>
-        {canManage && (
+        {canAdd && (
           <Button onClick={() => setAddOpen(true)}>
             <Plus className="size-4" strokeWidth={1.5} />
             Add member
@@ -114,7 +114,7 @@ export function ProjectMembersPage() {
                   ))
                 : members.map((member) => {
                     const self = member.userId === myUserId;
-                    const hasAction = canManage || self;
+                    const hasAction = canRemove || self;
 
                     return (
                       <tr
@@ -130,7 +130,7 @@ export function ProjectMembersPage() {
                           </div>
                         </td>
                         <td className="px-3 text-ink-muted">{member.email}</td>
-                        <td className="px-3 text-ink-muted">{ROLE_LABEL[member.workspaceRole]}</td>
+                        <td className="px-3 text-ink-muted">{member.workspaceRole?.name ?? "No longer in workspace"}</td>
                         <td className="px-3 tabular-nums text-ink-muted">{formatDate(member.joinedAt)}</td>
                         <td className="px-2">
                           {hasAction && (
