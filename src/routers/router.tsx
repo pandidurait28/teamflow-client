@@ -8,6 +8,9 @@ import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { OnboardingPage } from "@/pages/onboarding/OnboardingPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
+import { AcceptInvitePage } from "@/pages/invites/AcceptInvitePage";
+import { MyInvitationsPage } from "@/pages/invites/MyInvitationsPage";
+import { MembersPage } from "@/pages/members/MembersPage";
 import { ProjectsPage } from "@/pages/projects/ProjectsPage";
 import { ProjectBoardPage } from "@/pages/projects/ProjectBoardPage";
 import { ProjectMembersPage } from "@/pages/projects/ProjectMembersPage";
@@ -33,11 +36,14 @@ export const router = createBrowserRouter([
   },
 
   { path: "/verify-email", element: <VerifyEmailPage /> },
+  { path: "/invites/accept", element: <AcceptInvitePage /> },
   {
     element: <ProtectedRoute />,
     children: [
       // create workspace (also reachable by users who already have one)
       { path: "/onboarding", element: <OnboardingPage /> },
+      // invitations waiting for my email, checked before onboarding
+      { path: "/invitations", element: <MyInvitationsPage /> },
       {
         // everything below needs at least one workspace
         element: <RequireWorkspace />,
@@ -63,7 +69,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "members",
-                element: <PlaceholderPage title="Members" />,
+                element: <MembersPage />,
                 handle: { title: "Members" },
               },
               {

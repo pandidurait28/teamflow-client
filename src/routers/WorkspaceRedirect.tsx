@@ -8,6 +8,6 @@ export function WorkspaceRedirect() {
   const last = getLastWorkspaceSlug()
   const target = memberships.find((m) => m.slug === last) ?? memberships[0]
 
-  if (!target) return <Navigate to="/onboarding" replace />
+  if (!target) return <Navigate to="/invitations" replace />
   return <Navigate to={`/w/${target.slug}/dashboard`} replace />
 }

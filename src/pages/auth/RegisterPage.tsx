@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, useLocation, Link } from "react-router";
 import { toast } from "sonner";
 import { AuthLayout } from "@/features/auth/components/auth-layout";
 import { SsoButtons, type SsoProvider } from "@/features/auth/components/sso-buttons";
@@ -15,6 +15,8 @@ const linkClass =
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const prefillEmail = (location.state as { email?: string } | null)?.email ?? "";
   const {
     register,
     handleSubmit,
@@ -24,6 +26,7 @@ export function RegisterPage() {
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     mode: "onBlur",
+    defaultValues: { email: prefillEmail },
   });
 
   const registerMutation = useRegister();
@@ -34,7 +37,7 @@ export function RegisterPage() {
         toast.success("Account created", {
           description: "Check your email to verify it.",
         });
-        navigate("/login");
+        navigate("/login", { state: { email: data.email } });
       },
       onError: (err: ApiClientError) => {
         if (err.code === "EMAIL_ALREADY_EXISTS") {

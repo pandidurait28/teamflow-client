@@ -19,8 +19,9 @@ export function LoginPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const from =
-    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "/dashboard";
+  const fromState = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
+  const from = fromState?.pathname ? `${fromState.pathname}${fromState.search ?? ""}` : "/dashboard";
+  const prefillEmail = (location.state as { email?: string } | null)?.email ?? "";
 
   const {
     register,
@@ -31,6 +32,7 @@ export function LoginPage() {
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     mode: "onBlur",
+    defaultValues: { email: prefillEmail },
   });
 
   const loginMutation = useLogin();

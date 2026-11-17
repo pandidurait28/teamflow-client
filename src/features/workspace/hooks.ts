@@ -1,16 +1,25 @@
-import { useMutation, useQuery, type UseMutationOptions } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
 import {
   createWorkspace,
   checkSlug,
   getInvitePreview,
   acceptInvite,
   inviteMember,
+  listMembers,
+  listInvites,
+  changeMemberRole,
+  removeMember,
+  revokeInvite,
+  resendInvite,
+  listMyInvites,
+  acceptInviteById,
 } from "@/features/workspace/workspaceApi";
 import type {
   WorkspaceMembership,
   InviteMemberResponse,
   AcceptInviteResponse,
   InviteMemberInput,
+  ResendInviteResponse,
 } from "@/features/workspace/types";
 import type { CreateWorkspaceInput } from "@/features/workspace/schemas";
 import type { ApiClientError } from "@/api/axiosInstance";
@@ -59,5 +68,81 @@ export function useInviteMember(
   return useMutation({
     mutationFn: (input: InviteMemberInput) => inviteMember(workspaceId, input),
     ...options,
+  });
+}
+
+export const workspaceKeys = {
+  members: (workspaceId: string) => ["workspace-members", workspaceId] as const,
+  invites: (workspaceId: string) => ["workspace-invites", workspaceId] as const,
+  myInvites: ["my-invites"] as const,
+};
+
+// members of a workspace
+export function useMembers(workspaceId: string, enabled = true) {
+  return useQuery({
+    queryKey: workspaceKeys.members(workspaceId),
+    queryFn: () => listMembers(workspaceId),
+    enabled,
+  });
+}
+
+// pending invites of a workspace
+export function usePendingInvites(workspaceId: string, enabled = true) {
+  return useQuery({
+    queryKey: workspaceKeys.invites(workspaceId),
+    queryFn: () => listInvites(workspaceId),
+    enabled,
+  });
+}
+
+// change member role
+export function useChangeMemberRole(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiClientError, { userId: string; roleId: string }>({
+    mutationFn: ({ userId, roleId }) => changeMemberRole(workspaceId, userId, roleId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) }),
+  });
+}
+
+// remove member (also used to leave)
+export function useRemoveMember(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<void, ApiClientError, string>({
+    mutationFn: (userId) => removeMember(workspaceId, userId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) }),
+  });
+}
+
+// revoke invite
+export function useRevokeInvite(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<void, ApiClientError, string>({
+    mutationFn: (inviteId) => revokeInvite(workspaceId, inviteId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: workspaceKeys.invites(workspaceId) }),
+  });
+}
+
+// resend invite
+export function useResendInvite(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<ResendInviteResponse, ApiClientError, string>({
+    mutationFn: (inviteId) => resendInvite(workspaceId, inviteId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: workspaceKeys.invites(workspaceId) }),
+  });
+}
+
+// pending invites addressed to me
+export function useMyInvites(enabled = true) {
+  return useQuery({
+    queryKey: workspaceKeys.myInvites,
+    queryFn: listMyInvites,
+    enabled,
+  });
+}
+
+// join from my invites list
+export function useAcceptInviteById() {
+  return useMutation<AcceptInviteResponse, ApiClientError, string>({
+    mutationFn: acceptInviteById,
   });
 }

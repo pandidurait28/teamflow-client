@@ -79,3 +79,12 @@ export interface PendingInvite {
   createdAt: string;
   invitedBy: { userId: string; firstName: string; lastName: string | null };
 }
+
+export interface MyInvite {
+  inviteId: string;
+  workspace: Pick<WorkspaceSummary, "workspaceId" | "name" | "slug" | "logoUrl">;
+  role: RoleSummary;
+  invitedByName: string;
+  expiresAt: string;
+  createdAt: string;
+}

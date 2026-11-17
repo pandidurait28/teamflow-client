@@ -39,7 +39,7 @@ export function OnboardingPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-md">
-        <img src="/teamflow-icon-logo.png" alt="TeamFlow" className="mx-auto mb-8 h-6" />
+        <img src="/teamflow-icon-logo.png" alt="TeamFlow" className="mx-auto mb-8 h-9" />
 
         <Stepper step={workspace ? 2 : 1} />
 

@@ -26,7 +26,7 @@ export function RequireWorkspace() {
     }
 
     if (memberships.length === 0) {
-        return <Navigate to="/onboarding" replace />;
+        return <Navigate to="/invitations" replace />;
     }
 
     return <Outlet />;

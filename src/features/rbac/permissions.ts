@@ -1,7 +1,12 @@
 import type { WorkspaceMembership } from "@/features/workspace/types";
 
 export const P = {
+  memberRead: "member:read",
+  memberRemove: "member:remove",
+  memberUpdateRole: "member:update_role",
   inviteCreate: "invite:create",
+  inviteRead: "invite:read",
+  inviteRevoke: "invite:revoke",
   projectCreate: "project:create",
   projectUpdate: "project:update",
   projectDelete: "project:delete",

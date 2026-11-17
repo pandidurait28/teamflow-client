@@ -9,6 +9,7 @@ import type {
   WorkspaceMember,
   PendingInvite,
   InviteMemberInput,
+  MyInvite,
 } from "@/features/workspace/types";
 import type { CreateWorkspaceInput } from "@/features/workspace/schemas";
 
@@ -95,5 +96,17 @@ export async function revokeInvite(workspaceId: string, inviteId: string): Promi
 // resend invite
 export async function resendInvite(workspaceId: string, inviteId: string): Promise<ResendInviteResponse> {
   const response = await axiosInstance.post(`/workspaces/${workspaceId}/invites/${inviteId}/resend`);
+  return response.data;
+}
+
+// pending invites addressed to my email
+export async function listMyInvites(): Promise<MyInvite[]> {
+  const response = await axiosInstance.get("/workspaces/invites/mine");
+  return response.data;
+}
+
+// join from that list, no token needed
+export async function acceptInviteById(inviteId: string): Promise<AcceptInviteResponse> {
+  const response = await axiosInstance.post(`/workspaces/invites/${inviteId}/accept`);
   return response.data;
 }
