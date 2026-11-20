@@ -12,6 +12,10 @@ export const P = {
   projectDelete: "project:delete",
   projectMemberAdd: "project_member:add",
   projectMemberRemove: "project_member:remove",
+  taskUpdate: "task:update",
+  taskMove: "task:move",
+  taskDelete: "task:delete",
+  taskDeleteAny: "task:delete_any",
 } as const;
 
 export type PermissionKey = (typeof P)[keyof typeof P];
