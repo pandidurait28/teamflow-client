@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { TextField } from "@/components/fields/textfield";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ColorPicker } from "./color-picker";
 import { useCreateLabel, useDeleteLabel, useLabels } from "@/features/project/hooks";
 import { LABEL_COLORS } from "@/features/project/utils";
 import type { ApiClientError } from "@/api/axiosInstance";
@@ -101,23 +101,7 @@ export function LabelsSection({ workspaceId, projectId }: LabelsSectionProps) {
             error={error}
             onChange={(e) => setName(e.target.value)}
           />
-          <div role="radiogroup" aria-label="Label color" className="flex items-center gap-2">
-            {LABEL_COLORS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={color === value}
-                aria-label={`Color ${value}`}
-                onClick={() => setColor(value)}
-                className={cn(
-                  "size-5 rounded-full outline-none transition-shadow duration-150 focus-visible:ring-2 focus-visible:ring-primary-focus/50",
-                  color === value && "ring-2 ring-ink ring-offset-2 ring-offset-surface-1"
-                )}
-                style={{ backgroundColor: value }}
-              />
-            ))}
-          </div>
+          <ColorPicker label="Label color" colors={LABEL_COLORS} value={color} onChange={setColor} />
           <div>
             <Button type="submit" variant="outline" loading={createMutation.isPending}>
               Add label

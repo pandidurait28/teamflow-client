@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// same rules as the backend
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const createWorkspaceSchema = z.object({
@@ -29,3 +30,14 @@ export const inviteRowSchema = z.object({
 });
 
 export type InviteRowInput = z.infer<typeof inviteRowSchema>;
+
+export const updateWorkspaceFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Workspace name is required")
+    .max(100, "Workspace name must be at most 100 characters"),
+  timezone: z.string().min(1, "Select a timezone"),
+});
+
+export type UpdateWorkspaceFormInput = z.infer<typeof updateWorkspaceFormSchema>;

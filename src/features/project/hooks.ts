@@ -11,9 +11,15 @@ import {
   listLabels,
   createLabel,
   deleteLabel,
+  createColumn,
+  updateColumn,
+  reorderColumns,
+  deleteColumn,
+  type ColumnInput,
 } from "@/features/project/projectApi";
 import { listMembers } from "@/features/workspace/workspaceApi";
-import type { ProjectDetail, ProjectLabel, ProjectMember, ProjectStatus } from "@/features/project/types";
+import { overviewKeys } from "@/features/overview/hooks";
+import type { BoardColumn, ProjectDetail, ProjectLabel, ProjectMember, ProjectStatus } from "@/features/project/types";
 import type { ApiClientError } from "@/api/axiosInstance";
 
 export const projectKeys = {
@@ -54,6 +60,7 @@ function useProjectMutation<TData, TVars>(
     ...options,
     onSuccess: (...args) => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.all(workspaceId) });
+      void queryClient.invalidateQueries({ queryKey: overviewKeys.all(workspaceId) });
       return options?.onSuccess?.(...args);
     },
   });
@@ -62,7 +69,7 @@ function useProjectMutation<TData, TVars>(
 // create project
 export function useCreateProject(
   workspaceId: string,
-  options?: UseMutationOptions<ProjectDetail, ApiClientError, { name: string; description?: string }>
+  options?: UseMutationOptions<ProjectDetail, ApiClientError, { name: string; key?: string; description?: string }>
 ) {
   return useProjectMutation(workspaceId, (input) => createProject(workspaceId, input), options);
 }
@@ -74,10 +81,19 @@ export function useUpdateProject(
   options?: UseMutationOptions<
     ProjectDetail,
     ApiClientError,
-    { name?: string; description?: string | null; status?: ProjectStatus; isArchived?: boolean }
+    { name?: string; key?: string; description?: string | null; status?: ProjectStatus; isArchived?: boolean }
   >
 ) {
-  return useProjectMutation(workspaceId, (input) => updateProject(workspaceId, projectId, input), options);
+  const queryClient = useQueryClient();
+
+  return useProjectMutation(workspaceId, (input) => updateProject(workspaceId, projectId, input), {
+    ...options,
+    onSuccess: (...args) => {
+      // a new key changes the number of every ticket
+      void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
+      return options?.onSuccess?.(...args);
+    },
+  });
 }
 
 // delete project
@@ -97,6 +113,7 @@ export function useDeleteProject(
       queryClient.removeQueries({ queryKey: projectKeys.detail(workspaceId, projectId) });
       queryClient.removeQueries({ queryKey: projectKeys.members(workspaceId, projectId) });
       void queryClient.invalidateQueries({ queryKey: projectKeys.all(workspaceId) });
+      void queryClient.invalidateQueries({ queryKey: overviewKeys.all(workspaceId) });
       return result;
     },
   });
@@ -169,4 +186,33 @@ export function useDeleteLabel(
       return options?.onSuccess?.(...args);
     },
   });
+}
+
+// add column
+export function useCreateColumn(workspaceId: string, projectId: string) {
+  return useProjectMutation<BoardColumn, ColumnInput>(workspaceId, (input) =>
+    createColumn(workspaceId, projectId, input)
+  );
+}
+
+// rename or recolor column
+export function useUpdateColumn(workspaceId: string, projectId: string) {
+  return useProjectMutation<BoardColumn, ColumnInput & { columnId: string }>(
+    workspaceId,
+    ({ columnId, ...input }) => updateColumn(workspaceId, projectId, columnId, input)
+  );
+}
+
+// reorder columns
+export function useReorderColumns(workspaceId: string, projectId: string) {
+  return useProjectMutation<BoardColumn[], string[]>(workspaceId, (columnIds) =>
+    reorderColumns(workspaceId, projectId, columnIds)
+  );
+}
+
+// delete column
+export function useDeleteColumn(workspaceId: string, projectId: string) {
+  return useProjectMutation<void, string>(workspaceId, (columnId) =>
+    deleteColumn(workspaceId, projectId, columnId)
+  );
 }

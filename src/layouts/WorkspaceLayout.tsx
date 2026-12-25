@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Navigate, Outlet, useParams } from "react-router"
 import { useAppSelector } from "@/app/hooks"
+import { CreateTicketProvider } from "@/features/task/components/create-ticket-provider"
 import { Sidebar } from "@/components/layout/sidebar"
 import { setLastWorkspaceSlug } from "@/lib/last-workspace"
 import type { WorkspaceOutletContext } from "@/features/workspace/useCurrentWorkspace"
@@ -45,13 +46,15 @@ export function WorkspaceLayout() {
   const context: WorkspaceOutletContext = { workspace }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-canvas">
-      <Sidebar workspace={workspace} collapsed={collapsed} onToggle={toggleSidebar} />
+    <CreateTicketProvider workspace={workspace}>
+      <div className="flex h-screen overflow-hidden bg-canvas">
+        <Sidebar workspace={workspace} collapsed={collapsed} onToggle={toggleSidebar} />
 
-      {/* content floats as a panel next to the sidebar */}
-      <main className="my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-lg border border-hairline bg-surface-1">
-        <Outlet context={context} />
-      </main>
-    </div>
+        {/* content floats as a panel next to the sidebar */}
+        <main className="relative my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-lg border border-hairline bg-surface-1">
+          <Outlet context={context} />
+        </main>
+      </div>
+    </CreateTicketProvider>
   )
 }

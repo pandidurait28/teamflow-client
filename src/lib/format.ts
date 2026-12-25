@@ -42,3 +42,17 @@ export function isOverdue(iso: string): boolean {
   const day = String(now.getDate()).padStart(2, "0");
   return iso.slice(0, 10) < `${now.getFullYear()}-${month}-${day}`;
 }
+
+// whole days from today (local day), negative = in the past
+export function daysUntil(iso: string): number {
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((Date.parse(iso.slice(0, 10)) - today) / 86_400_000);
+}
+
+// "820 B", "14 KB", "2.3 MB"
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

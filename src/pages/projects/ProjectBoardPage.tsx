@@ -1,37 +1,27 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import {
-  closestCorners,
-  DndContext,
-  DragOverlay,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-  type DragOverEvent,
-  type DragStartEvent,
-} from "@dnd-kit/core";
-import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { toast } from "sonner";
-import { SelectField } from "@/components/fields/selectfield";
+import { DndContext, DragOverlay } from "@dnd-kit/core";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BoardColumn } from "@/features/task/components/board-column";
 import { TaskCardView } from "@/features/task/components/task-card";
+import { TaskFilterBar } from "@/features/task/components/task-filter-bar";
 import { TaskDetailPanel } from "@/features/task/components/task-detail-panel";
 import { useCreateTask, useMoveTask, useTasks } from "@/features/task/hooks";
 import type { TaskFilters } from "@/features/task/types";
-import { fullName, groupByColumn, hasActiveFilters, matchesFilters, PRIORITY_OPTIONS } from "@/features/task/utils";
+import { boardIndex, doneColumnId, epicProgress, groupByColumn, hasActiveFilters, matchesFilters, NO_FILTERS } from "@/features/task/utils";
+import { ColumnDialog } from "@/features/project/components/column-dialog";
+import { ColumnMenu } from "@/features/project/components/column-menu";
 import { useProjectMembers } from "@/features/project/hooks";
 import { useCurrentProject } from "@/features/project/useCurrentProject";
-import type { ApiClientError } from "@/api/axiosInstance";
-
-type ColumnMap = Record<string, string[]>;
-
-// find which column holds an id (a column id itself counts)
-const findContainer = (id: string, map: ColumnMap) =>
-  id in map ? id : Object.keys(map).find((key) => map[key].includes(id));
+import { P } from "@/features/rbac/permissions";
+import { useCan } from "@/features/rbac/useCan";
+import { SprintBar } from "@/features/sprint/components/sprint-bar";
+import { useSprints } from "@/features/sprint/hooks";
+import { openSprints, sprintStats } from "@/features/sprint/utils";
+import { useGroupedDrag } from "@/features/task/useGroupedDrag";
+import { toastError } from "@/lib/toast-error";
 
 export function ProjectBoardPage() {
   const project = useCurrentProject();
@@ -41,110 +31,58 @@ export function ProjectBoardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const openTaskId = searchParams.get("task");
 
-  const [filters, setFilters] = useState<TaskFilters>({ assignee: "", priority: "" });
-  // column order while a card is being dragged
-  const [draft, setDraft] = useState<ColumnMap | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [filters, setFilters] = useState<TaskFilters>(NO_FILTERS);
+  const [addColumnOpen, setAddColumnOpen] = useState(false);
 
-  const { data: tasks, isPending, isError, refetch } = useTasks(workspaceId, projectId);
+  const can = useCan();
+  const canMove = can(P.taskMove);
+  const canManageColumns = can(P.columnManage);
+  const doneId = doneColumnId(columns);
+  // with an active sprint the board shows only that sprint, until someone asks for everything
+  const [showAll, setShowAll] = useState(false);
+
+  const { data: tasks, isPending: tasksPending, isError, refetch } = useTasks(workspaceId, projectId);
+  const { data: sprints, isPending: sprintsPending } = useSprints(workspaceId, projectId);
+  const isPending = tasksPending || sprintsPending;
   const { data: members } = useProjectMembers(workspaceId, projectId);
   const createMutation = useCreateTask(workspaceId, projectId);
   const moveMutation = useMoveTask(workspaceId, projectId);
 
   const filtersActive = hasActiveFilters(filters);
   const taskById = useMemo(() => new Map((tasks ?? []).map((t) => [t.taskId, t])), [tasks]);
+  const open = useMemo(() => openSprints(sprints ?? []), [sprints]);
+  const activeSprint = open.find((s) => s.status === "ACTIVE");
+  const scopeId = showAll ? undefined : activeSprint?.sprintId;
   const grouped = useMemo(
-    () => groupByColumn((tasks ?? []).filter((t) => matchesFilters(t, filters)), columns),
-    [tasks, filters, columns]
+    () =>
+      groupByColumn(
+        (tasks ?? []).filter(
+          (t) => (!scopeId || t.sprint?.sprintId === scopeId) && matchesFilters(t, filters)
+        ),
+        columns
+      ),
+    [tasks, filters, columns, scopeId]
   );
-  const columnMap = draft ?? grouped;
-  const activeTask = activeId ? taskById.get(activeId) : undefined;
+  const progressByEpic = useMemo(() => epicProgress(tasks ?? [], doneId), [tasks, doneId]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  );
-
-  const handleDragStart = ({ active }: DragStartEvent) => {
-    setActiveId(String(active.id));
-    setDraft(grouped);
-  };
-
-  // while dragging, move the card into the column it is over
-  const handleDragOver = ({ active, over }: DragOverEvent) => {
-    if (!over || !draft) return;
-    const activeKey = String(active.id);
-    const from = findContainer(activeKey, draft);
-    const to = findContainer(String(over.id), draft);
-    if (!from || !to || from === to) return;
-
-    const overItems = draft[to];
-    const overIndex = overItems.indexOf(String(over.id));
-    const translated = active.rect.current.translated;
-    const isBelow = !!translated && translated.top > over.rect.top + over.rect.height;
-    const index = overIndex >= 0 ? overIndex + (isBelow ? 1 : 0) : overItems.length;
-
-    setDraft({
-      ...draft,
-      [from]: draft[from].filter((id) => id !== activeKey),
-      [to]: [...overItems.slice(0, index), activeKey, ...overItems.slice(index)],
-    });
-  };
-
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    const id = String(active.id);
-    let final = draft;
-
-    // same column: reorder
-    if (over && draft) {
-      const from = findContainer(id, draft);
-      const to = findContainer(String(over.id), draft);
-      if (from && to && from === to) {
-        const oldIndex = draft[from].indexOf(id);
-        const newIndex = draft[to].indexOf(String(over.id));
-        if (newIndex >= 0 && oldIndex !== newIndex) {
-          final = { ...draft, [to]: arrayMove(draft[to], oldIndex, newIndex) };
-        }
-      }
-    }
-
-    setActiveId(null);
-    setDraft(null);
-    if (!final) return;
-
-    const columnId = findContainer(id, final);
-    const original = taskById.get(id);
-    if (!columnId || !original) return;
-
-    const position = final[columnId].indexOf(id);
-    // dropped where it started
-    if (original.columnId === columnId && grouped[columnId]?.indexOf(id) === position) return;
-
+  const {
+    groups: columnMap,
+    activeId,
+    contextProps,
+  } = useGroupedDrag(grouped, (taskId, columnId, ids) =>
     moveMutation.mutate(
-      { taskId: id, columnId, position },
-      {
-        onError: (err: ApiClientError) =>
-          toast.error("Couldn't move the task", {
-            description: err.message || "Check your connection and try again.",
-          }),
-      }
-    );
-  };
-
-  const handleDragCancel = () => {
-    setActiveId(null);
-    setDraft(null);
-  };
+      // the server counts every task of the column, also the ones outside the sprint
+      { taskId, columnId, position: boardIndex(tasks ?? [], taskId, columnId, ids) },
+      { onError: toastError("Couldn't move the task") }
+    )
+  );
+  const activeTask = activeId ? taskById.get(activeId) : undefined;
 
   const createTask = (columnId: string, title: string) => {
     createMutation.mutate(
-      { columnId, title },
-      {
-        onError: (err: ApiClientError) =>
-          toast.error("Couldn't create the task", {
-            description: err.message || "Check your connection and try again.",
-          }),
-      }
+      // lands where the person is looking
+      { columnId, title, sprintId: scopeId },
+      { onError: toastError("Couldn't create the task") }
     );
   };
 
@@ -162,48 +100,27 @@ export function ProjectBoardPage() {
 
   return (
     <>
-      {/* filters */}
-      <div className="flex h-10 items-center gap-2 border-b border-hairline px-6">
-        <div className="w-40">
-          <SelectField
-            aria-label="Filter by assignee"
-            className="h-8"
-            value={filters.assignee}
-            onChange={(e) => setFilters((f) => ({ ...f, assignee: e.target.value }))}
-          >
-            <option value="">Any assignee</option>
-            <option value="unassigned">Unassigned</option>
-            {(members ?? []).map((m) => (
-              <option key={m.userId} value={m.userId}>
-                {fullName(m)}
-              </option>
-            ))}
-          </SelectField>
-        </div>
-        <div className="w-36">
-          <SelectField
-            aria-label="Filter by priority"
-            className="h-8"
-            value={filters.priority}
-            onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value as TaskFilters["priority"] }))}
-          >
-            <option value="">Any priority</option>
-            {PRIORITY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </SelectField>
-        </div>
-        {filtersActive && (
-          <>
-            <Button variant="ghost" onClick={() => setFilters({ assignee: "", priority: "" })}>
-              Clear filters
-            </Button>
-            <span className="text-xs text-ink-subtle">Clear filters to drag cards.</span>
-          </>
-        )}
-      </div>
+      <TaskFilterBar
+        filters={filters}
+        onChange={setFilters}
+        members={members ?? []}
+        epics={(tasks ?? []).filter((t) => t.type === "EPIC")}
+        activeHint={canMove ? "Clear filters to drag cards." : undefined}
+      />
+
+      {activeSprint && tasks && (
+        <SprintBar
+          project={project}
+          sprint={activeSprint}
+          stats={sprintStats(
+            tasks.filter((t) => t.sprint?.sprintId === activeSprint.sprintId),
+            doneId
+          )}
+          planned={open.filter((s) => s.status === "PLANNED")}
+          showAll={showAll}
+          onShowAllChange={setShowAll}
+        />
+      )}
 
       {isError ? (
         <div className="flex flex-col items-center py-16 text-center">
@@ -214,7 +131,7 @@ export function ProjectBoardPage() {
           </Button>
         </div>
       ) : isPending ? (
-        <div className="flex items-start gap-3 overflow-x-auto p-6">
+        <div className="relative flex items-start gap-3 overflow-x-auto p-6">
           {columns.map((column) => (
             <div key={column.columnId} className="flex w-72 shrink-0 flex-col gap-2 rounded-md bg-canvas p-2">
               <Skeleton className="mx-1 mt-1 h-3 w-24" />
@@ -224,34 +141,55 @@ export function ProjectBoardPage() {
           ))}
         </div>
       ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCorners}
-          onDragStart={handleDragStart}
-          onDragOver={handleDragOver}
-          onDragEnd={handleDragEnd}
-          onDragCancel={handleDragCancel}
-        >
-          <div className="flex items-start gap-3 overflow-x-auto p-6">
+        <DndContext {...contextProps}>
+          <div className="relative flex items-start gap-3 overflow-x-auto p-6">
             {columns.map((column) => (
               <BoardColumn
                 key={column.columnId}
                 column={column}
                 tasks={(columnMap[column.columnId] ?? []).flatMap((id) => taskById.get(id) ?? [])}
-                dragDisabled={filtersActive}
+                isDone={column.columnId === doneId}
+                canCreate={can(P.taskCreate)}
+                progressByEpic={progressByEpic}
+                menu={
+                  canManageColumns && (
+                    <ColumnMenu
+                      project={project}
+                      column={column}
+                      taskCount={(tasks ?? []).filter((t) => t.columnId === column.columnId).length}
+                    />
+                  )
+                }
+                dragDisabled={filtersActive || !canMove}
                 onOpenTask={openTask}
                 onCreateTask={(title) => createTask(column.columnId, title)}
               />
             ))}
+            {canManageColumns && (
+              <Button
+                variant="ghost"
+                className="mt-2 w-40 justify-start text-ink-muted"
+                onClick={() => setAddColumnOpen(true)}
+              >
+                <Plus className="size-4" strokeWidth={1.5} />
+                Add column
+              </Button>
+            )}
           </div>
 
           <DragOverlay>
-            {activeTask ? <TaskCardView task={activeTask} className="shadow-2" /> : null}
+            {activeTask ? <TaskCardView
+                task={activeTask}
+                isDone={activeTask.columnId === doneId}
+                progress={progressByEpic.get(activeTask.taskId)}
+                className="shadow-2"
+              /> : null}
           </DragOverlay>
         </DndContext>
       )}
 
-      <TaskDetailPanel project={project} taskId={openTaskId} onClose={closeTask} />
+      <ColumnDialog open={addColumnOpen} onOpenChange={setAddColumnOpen} project={project} />
+      <TaskDetailPanel project={project} taskId={openTaskId} onOpenTask={openTask} onClose={closeTask} />
     </>
   );
 }

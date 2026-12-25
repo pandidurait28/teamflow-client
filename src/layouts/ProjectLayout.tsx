@@ -59,6 +59,8 @@ export function ProjectLayout() {
 
   const tabs = [
     { to: `${base}/board`, label: "Board" },
+    { to: `${base}/backlog`, label: "Backlog" },
+    { to: `${base}/list`, label: "List" },
     { to: `${base}/members`, label: "Members" },
     ...(hasPermission(workspace, P.projectUpdate) ? [{ to: `${base}/settings`, label: "Settings" }] : []),
   ];

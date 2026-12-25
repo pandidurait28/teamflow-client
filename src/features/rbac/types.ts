@@ -8,3 +8,14 @@ export interface RoleView {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface PermissionItem {
+  key: string;
+  action: string;
+  description: string;
+}
+
+export interface PermissionGroup {
+  resource: string;
+  permissions: PermissionItem[];
+}

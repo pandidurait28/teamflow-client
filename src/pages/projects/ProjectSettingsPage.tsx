@@ -38,6 +38,7 @@ export function ProjectSettingsPage() {
     mode: "onBlur",
     defaultValues: {
       name: project.name,
+      key: project.key,
       description: project.description ?? "",
       status: project.status,
     },
@@ -52,15 +53,19 @@ export function ProjectSettingsPage() {
 
   const onSubmit = (data: ProjectSettingsInput) => {
     updateMutation.mutate(
-      { name: data.name, description: data.description || null, status: data.status },
+      { name: data.name, key: data.key, description: data.description || null, status: data.status },
       {
         onSuccess: (updated) => {
-          reset({ name: updated.name, description: updated.description ?? "", status: updated.status });
+          reset({ name: updated.name, key: updated.key, description: updated.description ?? "", status: updated.status });
           toast.success("Project updated");
         },
         onError: (err: ApiClientError) => {
           if (err.code === "PROJECT_NAME_TAKEN") {
             setError("name", { message: "A project with this name already exists." });
+            return;
+          }
+          if (err.code === "PROJECT_KEY_TAKEN") {
+            setError("key", { message: `${err.message}.` });
             return;
           }
           toast.error("Couldn't update project", {
@@ -116,6 +121,20 @@ export function ProjectSettingsPage() {
 
         <form className="mt-4 flex max-w-lg flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <TextField label="Project name" required error={errors.name?.message} {...register("name")} />
+          <div className="flex flex-col gap-1.5">
+            <TextField
+              label="Key"
+              required
+              maxLength={10}
+              autoComplete="off"
+              className="uppercase"
+              error={errors.key?.message}
+              {...register("key")}
+            />
+            <p className="text-xs text-ink-muted">
+              Starts every ticket number, like {project.key}-12. Changing it updates all existing tickets.
+            </p>
+          </div>
           <TextareaField
             label="Description"
             placeholder="What is this project about?"

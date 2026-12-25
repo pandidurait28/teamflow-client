@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router"
 import { ChevronDown, Plus } from "lucide-react"
-import { useAppDispatch, useAppSelector } from "@/app/hooks"
+import { useAppSelector } from "@/app/hooks"
 import { cn } from "@/lib/utils"
 import { WorkspaceMark } from "@/components/layout/workspace-mark"
 import {
@@ -15,10 +15,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { clearCredentials } from "@/features/auth/authSlice"
-import { useLogout } from "@/features/auth/hooks"
 import { hasPermission, P } from "@/features/rbac/permissions"
-import { queryClient } from "@/lib/query-client"
 import type { WorkspaceMembership } from "@/features/workspace/types"
 
 interface WorkspaceSwitcherProps {
@@ -27,21 +24,11 @@ interface WorkspaceSwitcherProps {
 }
 
 export function WorkspaceSwitcher({ workspace, collapsed }: WorkspaceSwitcherProps) {
-  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const memberships = useAppSelector((state) => state.auth.user?.memberships) ?? []
   const base = `/w/${workspace.slug}`
 
   const canInvite = hasPermission(workspace, P.inviteCreate)
-
-  // sign out, then clear everything even if the request fails
-  const logout = useLogout({
-    onSettled: () => {
-      dispatch(clearCredentials())
-      queryClient.clear()
-      navigate("/login", { replace: true })
-    },
-  })
 
   return (
     <DropdownMenu>
@@ -99,9 +86,6 @@ export function WorkspaceSwitcher({ workspace, collapsed }: WorkspaceSwitcherPro
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => logout.mutate()}>Log out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

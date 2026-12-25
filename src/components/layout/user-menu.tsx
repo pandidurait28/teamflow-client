@@ -2,9 +2,11 @@ import { useAppSelector } from "@/app/hooks"
 import { cn } from "@/lib/utils"
 import { useTheme } from "@/hooks/Usetheme"
 import { Avatar } from "@/components/layout/avatar"
+import { useSignOut } from "@/features/auth/useSignOut"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -12,10 +14,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-// account name, email and theme (log out is in the workspace menu)
+// account name, email, theme and log out
 export function UserMenu({ collapsed = false }: { collapsed?: boolean }) {
   const user = useAppSelector((state) => state.auth.user)
   const { theme, setTheme } = useTheme()
+  const { signOut, isSigningOut } = useSignOut()
 
   if (!user) return null
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ")
@@ -51,6 +54,11 @@ export function UserMenu({ collapsed = false }: { collapsed?: boolean }) {
           <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
+
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled={isSigningOut} onSelect={signOut}>
+          Log out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

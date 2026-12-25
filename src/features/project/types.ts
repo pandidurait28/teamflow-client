@@ -5,6 +5,8 @@ export type ProjectStatus = "active" | "on_hold" | "completed";
 export interface ProjectSummary {
   projectId: string;
   name: string;
+  // prefix of its ticket numbers
+  key: string;
   description: string | null;
   status: ProjectStatus;
   isArchived: boolean;

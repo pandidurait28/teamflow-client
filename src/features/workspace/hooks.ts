@@ -13,6 +13,7 @@ import {
   resendInvite,
   listMyInvites,
   acceptInviteById,
+  updateWorkspace,
 } from "@/features/workspace/workspaceApi";
 import type {
   WorkspaceMembership,
@@ -144,5 +145,12 @@ export function useMyInvites(enabled = true) {
 export function useAcceptInviteById() {
   return useMutation<AcceptInviteResponse, ApiClientError, string>({
     mutationFn: acceptInviteById,
+  });
+}
+
+// update workspace name and timezone
+export function useUpdateWorkspace(workspaceId: string) {
+  return useMutation<WorkspaceMembership, ApiClientError, Parameters<typeof updateWorkspace>[1]>({
+    mutationFn: (input) => updateWorkspace(workspaceId, input),
   });
 }

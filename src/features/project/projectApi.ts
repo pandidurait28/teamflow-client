@@ -1,5 +1,6 @@
 import { axiosInstance } from "@/api/axiosInstance";
 import type {
+  BoardColumn,
   ProjectDetail,
   ProjectLabel,
   ProjectMember,
@@ -24,7 +25,7 @@ export async function getProject(workspaceId: string, projectId: string): Promis
 // create project
 export async function createProject(
   workspaceId: string,
-  input: { name: string; description?: string }
+  input: { name: string; key?: string; description?: string }
 ): Promise<ProjectDetail> {
   const response = await axiosInstance.post(base(workspaceId), input);
   return response.data;
@@ -34,7 +35,7 @@ export async function createProject(
 export async function updateProject(
   workspaceId: string,
   projectId: string,
-  input: { name?: string; description?: string | null; status?: ProjectStatus; isArchived?: boolean }
+  input: { name?: string; key?: string; description?: string | null; status?: ProjectStatus; isArchived?: boolean }
 ): Promise<ProjectDetail> {
   const response = await axiosInstance.patch(`${base(workspaceId)}/${projectId}`, input);
   return response.data;
@@ -89,4 +90,45 @@ export async function createLabel(
 // delete label
 export async function deleteLabel(workspaceId: string, projectId: string, labelId: string): Promise<void> {
   await axiosInstance.delete(`${base(workspaceId)}/${projectId}/labels/${labelId}`);
+}
+
+export interface ColumnInput {
+  name: string;
+  color: string | null;
+}
+
+// add column at the end of the board
+export async function createColumn(
+  workspaceId: string,
+  projectId: string,
+  input: ColumnInput
+): Promise<BoardColumn> {
+  const response = await axiosInstance.post(`${base(workspaceId)}/${projectId}/columns`, input);
+  return response.data;
+}
+
+// update column
+export async function updateColumn(
+  workspaceId: string,
+  projectId: string,
+  columnId: string,
+  input: ColumnInput
+): Promise<BoardColumn> {
+  const response = await axiosInstance.patch(`${base(workspaceId)}/${projectId}/columns/${columnId}`, input);
+  return response.data;
+}
+
+// save a new column order, needs every column id
+export async function reorderColumns(
+  workspaceId: string,
+  projectId: string,
+  columnIds: string[]
+): Promise<BoardColumn[]> {
+  const response = await axiosInstance.put(`${base(workspaceId)}/${projectId}/columns/order`, { columnIds });
+  return response.data;
+}
+
+// delete column, only works when it is empty
+export async function deleteColumn(workspaceId: string, projectId: string, columnId: string): Promise<void> {
+  await axiosInstance.delete(`${base(workspaceId)}/${projectId}/columns/${columnId}`);
 }

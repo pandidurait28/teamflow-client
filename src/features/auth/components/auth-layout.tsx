@@ -4,14 +4,11 @@ import { Link } from "react-router"
 interface AuthLayoutProps {
   title: string
   subtitle?: string
-  /** Status icon (check email, error, verifying). Replaces the logo on status screens. */
   icon?: React.ReactNode
   footer?: React.ReactNode
   children?: React.ReactNode
 }
 
-// The ONE shell for every auth screen. Pages pass title, subtitle, footer and
-// the form as children. They never restyle the shell or build their own.
 export function AuthLayout({ title, subtitle, icon, footer, children }: AuthLayoutProps) {
   return (
     <div className="grid min-h-screen bg-surface-1 lg:grid-cols-2">
@@ -64,11 +61,11 @@ export function AuthLayout({ title, subtitle, icon, footer, children }: AuthLayo
 
           <div className="relative max-w-md p-10">
             <p className="text-display-lg font-medium text-white">
-              Every deal in one clear view
+              Every project in one clear view
             </p>
             <p className="mt-4 text-base text-white/90">
-              Contacts, companies and pipeline in one workspace, so your whole team knows what
-              happens next.
+              Boards, tasks and teammates in one workspace, so your whole team knows what to
+              work on next.
             </p>
           </div>
         </div>

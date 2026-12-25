@@ -7,11 +7,16 @@ import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { OnboardingPage } from "@/pages/onboarding/OnboardingPage";
 import { DashboardPage } from "@/pages/DashboardPage";
-import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { AcceptInvitePage } from "@/pages/invites/AcceptInvitePage";
 import { MyInvitationsPage } from "@/pages/invites/MyInvitationsPage";
 import { MembersPage } from "@/pages/members/MembersPage";
+import { GeneralSettingsPage } from "@/pages/settings/GeneralSettingsPage";
+import { RolesPage } from "@/pages/settings/RolesPage";
+import { SettingsLayout } from "@/pages/settings/SettingsLayout";
 import { ProjectsPage } from "@/pages/projects/ProjectsPage";
+import { MyTasksPage } from "@/pages/tasks/MyTasksPage";
+import { ProjectListPage } from "@/pages/projects/ProjectListPage";
+import { ProjectBacklogPage } from "@/pages/projects/ProjectBacklogPage";
 import { ProjectBoardPage } from "@/pages/projects/ProjectBoardPage";
 import { ProjectMembersPage } from "@/pages/projects/ProjectMembersPage";
 import { ProjectSettingsPage } from "@/pages/projects/ProjectSettingsPage";
@@ -56,6 +61,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="dashboard" replace /> },
               { path: "dashboard", element: <DashboardPage />, handle: { title: "Dashboard" } },
+              { path: "my-tasks", element: <MyTasksPage />, handle: { title: "My tasks" } },
               { path: "projects", element: <ProjectsPage />, handle: { title: "Projects" } },
               {
                 path: "projects/:projectId",
@@ -63,6 +69,8 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <Navigate to="board" replace /> },
                   { path: "board", element: <ProjectBoardPage /> },
+                  { path: "backlog", element: <ProjectBacklogPage /> },
+                  { path: "list", element: <ProjectListPage /> },
                   { path: "members", element: <ProjectMembersPage /> },
                   { path: "settings", element: <ProjectSettingsPage /> },
                 ],
@@ -74,8 +82,13 @@ export const router = createBrowserRouter([
               },
               {
                 path: "settings",
-                element: <PlaceholderPage title="Settings" />,
+                element: <SettingsLayout />,
                 handle: { title: "Settings" },
+                children: [
+                  { index: true, element: <Navigate to="general" replace /> },
+                  { path: "general", element: <GeneralSettingsPage />, handle: { title: "General" } },
+                  { path: "roles", element: <RolesPage />, handle: { title: "Roles" } },
+                ],
               },
             ],
           },

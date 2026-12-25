@@ -271,7 +271,7 @@ export function MembersPage() {
             }
           />
         ) : (
-          <div className="overflow-x-auto px-3">
+          <div className="relative overflow-x-auto px-3">
             <table className="w-full text-sm">
               <thead>
                 <tr className="h-8 border-b border-hairline text-left text-xs font-medium text-ink-muted">
@@ -365,7 +365,7 @@ export function MembersPage() {
           }
         />
       ) : (
-        <div className="overflow-x-auto px-3">
+        <div className="relative overflow-x-auto px-3">
           <table className="w-full text-sm">
             <thead>
               <tr className="h-8 border-b border-hairline text-left text-xs font-medium text-ink-muted">

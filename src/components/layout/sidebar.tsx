@@ -2,12 +2,14 @@ import { Fragment, useState } from "react"
 import { NavLink } from "react-router"
 import {
   ChevronDown,
+  CircleCheckBig,
   Folder,
   FolderKanban,
   LayoutDashboard,
   LayoutList,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Settings,
   Users,
   type LucideIcon,
@@ -16,7 +18,11 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher"
 import { UserMenu } from "@/components/layout/user-menu"
+import { CommandMenu } from "@/features/overview/components/command-menu"
+import { NotificationBell } from "@/features/notification/components/notification-bell"
 import { useProjects } from "@/features/project/hooks"
+import { hasPermission, P } from "@/features/rbac/permissions"
+import { useCreateTicket } from "@/features/task/create-ticket-context"
 import type { WorkspaceMembership } from "@/features/workspace/types"
 
 interface NavItem {
@@ -33,7 +39,12 @@ interface NavGroup {
 
 // add new pages and groups here
 const NAV_GROUPS: NavGroup[] = [
-  { items: [{ to: "dashboard", label: "Dashboard", icon: LayoutDashboard }] },
+  {
+    items: [
+      { to: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "my-tasks", label: "My tasks", icon: CircleCheckBig },
+    ],
+  },
   {
     title: "Workspace",
     items: [
@@ -150,6 +161,9 @@ function ProjectsSection({ workspace }: { workspace: WorkspaceMembership }) {
 }
 
 export function Sidebar({ workspace, collapsed, onToggle }: SidebarProps) {
+  const createTicket = useCreateTicket()
+  const canCreate = hasPermission(workspace, P.taskCreate)
+
   return (
     <aside
       className={cn(
@@ -157,9 +171,38 @@ export function Sidebar({ workspace, collapsed, onToggle }: SidebarProps) {
         collapsed ? "w-[4.5rem]" : "w-60"
       )}
     >
-      <div className={cn("flex h-12 shrink-0 items-center", collapsed ? "justify-center" : "px-3")}>
+      <div
+        className={cn(
+          "flex shrink-0 items-center",
+          collapsed ? "flex-col gap-1 pt-2" : "h-12 justify-between gap-1 px-3"
+        )}
+      >
         <WorkspaceSwitcher workspace={workspace} collapsed={collapsed} />
+        <NotificationBell />
+        {collapsed && <CommandMenu workspace={workspace} collapsed />}
+        {collapsed && canCreate && (
+          <Button variant="outline" size="icon" aria-label="Create ticket" title="Create ticket (C)" onClick={() => createTicket()}>
+            <Plus className="size-4" strokeWidth={1.5} />
+          </Button>
+        )}
       </div>
+      {!collapsed && (
+        <div className="flex flex-col gap-2 px-3 pb-1">
+          <CommandMenu workspace={workspace} collapsed={false} />
+          {canCreate && (
+            <Button
+              variant="outline"
+              className="justify-start gap-2.5 px-2"
+              aria-keyshortcuts="C"
+              onClick={() => createTicket()}
+            >
+              <Plus className="size-4 text-ink-muted" strokeWidth={1.5} />
+              Create ticket
+              <kbd aria-hidden="true" className="ml-auto font-sans text-xs font-normal text-ink-subtle">C</kbd>
+            </Button>
+          )}
+        </div>
+      )}
 
       <nav
         aria-label="Main"

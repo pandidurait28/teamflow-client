@@ -39,7 +39,7 @@ export function OnboardingPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-md">
-        <img src="/teamflow-icon-logo.png" alt="TeamFlow" className="mx-auto mb-8 h-9" />
+        <img src="/teamflow-icon-logo.png" alt="TeamFlow" className="mx-auto mb-8 h-6" />
 
         <Stepper step={workspace ? 2 : 1} />
 
@@ -49,7 +49,7 @@ export function OnboardingPage() {
         <p className="mt-1 text-center text-sm text-ink-muted">
           {workspace
             ? "Add teammates now or do it later in Settings"
-            : "Your team's deals and contacts will live here"}
+            : "Your team's projects and tasks will live here"}
         </p>
 
         {workspace ? (

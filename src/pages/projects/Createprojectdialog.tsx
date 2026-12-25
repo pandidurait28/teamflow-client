@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useCreateProject } from "@/features/project/hooks";
 import { projectFormSchema, type ProjectFormInput } from "@/features/project/schemas";
+import { keyFromName } from "@/features/project/utils";
 import type { WorkspaceMembership } from "@/features/workspace/types";
 import type { ApiClientError } from "@/api/axiosInstance";
 
@@ -25,18 +26,20 @@ function CreateProjectForm({ workspace, onClose }: { workspace: WorkspaceMembers
     handleSubmit,
     setError,
     setFocus,
+    control,
     formState: { errors },
   } = useForm<ProjectFormInput>({
     resolver: zodResolver(projectFormSchema),
     mode: "onBlur",
-    defaultValues: { name: "", description: "" },
+    defaultValues: { name: "", key: "", description: "" },
   });
 
+  const name = useWatch({ control, name: "name" });
   const createMutation = useCreateProject(workspace.workspaceId);
 
   const onSubmit = (data: ProjectFormInput) => {
     createMutation.mutate(
-      { name: data.name, description: data.description || undefined },
+      { name: data.name, key: data.key || undefined, description: data.description || undefined },
       {
         onSuccess: (project) => {
           onClose();
@@ -46,6 +49,11 @@ function CreateProjectForm({ workspace, onClose }: { workspace: WorkspaceMembers
           if (err.code === "PROJECT_NAME_TAKEN") {
             setError("name", { message: "A project with this name already exists." });
             setFocus("name");
+            return;
+          }
+          if (err.code === "PROJECT_KEY_TAKEN") {
+            setError("key", { message: `${err.message}.` });
+            setFocus("key");
             return;
           }
           toast.error("Couldn't create project", {
@@ -67,6 +75,18 @@ function CreateProjectForm({ workspace, onClose }: { workspace: WorkspaceMembers
         error={errors.name?.message}
         {...register("name")}
       />
+      <div className="flex flex-col gap-1.5">
+        <TextField
+          label="Key"
+          placeholder={name.trim() ? keyFromName(name) : "OFP"}
+          autoComplete="off"
+          maxLength={10}
+          className="uppercase placeholder:normal-case"
+          error={errors.key?.message}
+          {...register("key")}
+        />
+        <p className="text-xs text-ink-muted">Starts every ticket number, like OFP-12. Leave it empty to get one from the name.</p>
+      </div>
       <TextareaField
         label="Description"
         placeholder="What is this project about?"

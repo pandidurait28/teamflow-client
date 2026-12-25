@@ -92,11 +92,12 @@ export function ProjectsPage() {
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto px-3">
+        <div className="relative overflow-x-auto px-3">
           <table className="w-full text-sm">
             <thead>
               <tr className="h-8 border-b border-hairline text-left text-xs font-medium text-ink-muted">
                 <th className="px-3 font-medium">Name</th>
+                <th className="w-24 px-3 font-medium">Key</th>
                 <th className="w-32 px-3 font-medium">Status</th>
                 <th className="w-24 px-3 text-right font-medium">Members</th>
                 <th className="w-24 px-3 text-right font-medium">Tasks</th>
@@ -108,6 +109,7 @@ export function ProjectsPage() {
                 ? Array.from({ length: 5 }, (_, i) => (
                   <tr key={i} className="h-9 border-b border-hairline">
                     <td className="px-3"><Skeleton className="h-3 w-48" /></td>
+                    <td className="px-3"><Skeleton className="h-3 w-8" /></td>
                     <td className="px-3"><Skeleton className="h-3 w-16" /></td>
                     <td className="px-3"><Skeleton className="ml-auto h-3 w-6" /></td>
                     <td className="px-3"><Skeleton className="ml-auto h-3 w-6" /></td>
@@ -134,6 +136,7 @@ export function ProjectsPage() {
                         )}
                       </div>
                     </td>
+                    <td className="px-3 text-ink-muted">{project.key}</td>
                     <td className="px-3">
                       <ProjectStatusBadge status={project.status} archived={project.isArchived} />
                     </td>
