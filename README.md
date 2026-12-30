@@ -4,6 +4,18 @@ A project management app for small teams: workspaces, Kanban boards, sprints, a 
 
 **Live demo:** _add your deployed URL here_
 
+![Sprint board](docs/screenshots/board.png)
+
+## Screenshots
+
+| Dashboard | Backlog and sprints |
+| --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Backlog](docs/screenshots/backlog.png) |
+| **Ticket details** | **Custom roles and permissions** |
+| ![Ticket details](docs/screenshots/task-detail.png) | ![Roles](docs/screenshots/roles.png) |
+| **Dark mode** | **Sign in** |
+| ![Dark mode](docs/screenshots/board-dark.png) | ![Sign in](docs/screenshots/login.jpg) |
+
 ## Features
 
 - **Accounts:** sign up with email verification, sign in, password reset. Short-lived access tokens with a rotating refresh token kept in an httpOnly cookie.
