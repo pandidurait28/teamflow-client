@@ -2,8 +2,6 @@
 
 A project management app for small teams: workspaces, Kanban boards, sprints, a backlog and role-based access control. This repository is the React frontend. The REST API lives in [teamflow-api](https://github.com/pandidurait28/teamflow-api).
 
-**Live demo:** _add your deployed URL here_
-
 ![Sprint board](docs/screenshots/board.png)
 
 ## Screenshots
