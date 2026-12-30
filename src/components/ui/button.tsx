@@ -9,9 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Primary CTA: solid, one per view, never faded
         default: "bg-primary text-white not-disabled:hover:bg-primary-hover",
-        // Secondary CTA: surface + hairline border + shadow-1
         outline:
           "border-hairline bg-surface-1 text-ink shadow-1 not-disabled:hover:border-hairline-strong not-disabled:hover:bg-surface-2 not-disabled:active:bg-surface-3 aria-expanded:bg-surface-2",
         secondary:
@@ -23,8 +21,6 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 not-disabled:hover:underline",
       },
       size: {
-        // h-8 (32px) default, h-9 (36px) via size="lg" for full-width auth/form submit.
-        // Every size grows to h-10 on coarse pointers; desktop values never change.
         default:
           "h-8 gap-2 px-3 pointer-coarse:h-10 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         xs: "h-6 gap-1 px-2 text-xs pointer-coarse:h-10 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
@@ -38,7 +34,6 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      // Spec: link is `h-auto p-0`. Declared after size so it wins.
       {
         variant: "link",
         class: "h-auto p-0 pointer-coarse:h-auto",

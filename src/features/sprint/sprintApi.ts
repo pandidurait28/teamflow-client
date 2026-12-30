@@ -35,7 +35,6 @@ export async function createSprint(workspaceId: string, projectId: string): Prom
   return response.data;
 }
 
-// update sprint
 export async function updateSprint(
   workspaceId: string,
   projectId: string,
@@ -45,7 +44,6 @@ export async function updateSprint(
   return response.data;
 }
 
-// start sprint
 export async function startSprint(
   workspaceId: string,
   projectId: string,
@@ -55,7 +53,6 @@ export async function startSprint(
   return response.data;
 }
 
-// complete sprint
 export async function completeSprint(
   workspaceId: string,
   projectId: string,
@@ -67,7 +64,6 @@ export async function completeSprint(
   return response.data;
 }
 
-// delete sprint
 export async function deleteSprint(workspaceId: string, projectId: string, sprintId: string): Promise<void> {
   await axiosInstance.delete(`${base(workspaceId, projectId)}/${sprintId}`);
 }

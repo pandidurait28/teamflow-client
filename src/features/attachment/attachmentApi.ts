@@ -5,13 +5,11 @@ import { taskPath, type TaskRef } from "@/features/task/taskApi";
 
 const base = (ref: TaskRef) => `${taskPath(ref)}/attachments`;
 
-// list attachments
 export async function listAttachments(ref: TaskRef): Promise<AttachmentList> {
   const response = await axiosInstance.get(base(ref));
   return response.data;
 }
 
-// attach a pasted link
 export async function addLink(ref: TaskRef, input: { url: string; name?: string }): Promise<TaskAttachment> {
   const response = await axiosInstance.post(base(ref), { kind: "link", ...input });
   return response.data;
@@ -40,7 +38,6 @@ export async function uploadFile(ref: TaskRef, file: File): Promise<TaskAttachme
   return response.data;
 }
 
-// delete attachment
 export async function deleteAttachment(ref: TaskRef, attachmentId: string): Promise<void> {
   await axiosInstance.delete(`${base(ref)}/${attachmentId}`);
 }

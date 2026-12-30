@@ -10,7 +10,7 @@ import type {
 } from "@/features/auth/schemas";
 
 export async function registerUser(input: RegisterInput): Promise<MessageResponse> {
-  const { confirmPassword: _confirmPassword, ...payload } = input;
+  const { confirmPassword, ...payload } = input;
   const response = await axiosInstance.post("/auth/register", payload);
   return response.data;
 }

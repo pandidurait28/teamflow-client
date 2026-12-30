@@ -119,7 +119,6 @@ function NavSection({ group, slug }: { group: NavGroup; slug: string }) {
   )
 }
 
-// projects in this workspace
 function ProjectsSection({ workspace }: { workspace: WorkspaceMembership }) {
   const [open, setOpen] = useState(true)
   const { data: projects } = useProjects(workspace.workspaceId, false)

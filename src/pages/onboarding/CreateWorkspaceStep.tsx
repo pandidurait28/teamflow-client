@@ -54,7 +54,6 @@ export function CreateWorkspaceStep({ onCreated }: CreateWorkspaceStepProps) {
     defaultValues: { name: "", slug: "", timezone: getBrowserTimezone() },
   });
 
-  // live slug check
   const slug = (useWatch({ control, name: "slug" }) ?? "").trim().toLowerCase();
   const debouncedSlug = useDebouncedValue(slug, 400);
   const slugLooksValid = slug.length >= 2 && SLUG_REGEX.test(slug);

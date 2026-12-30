@@ -219,7 +219,6 @@ function ChecklistCard({ taskRef, checklist, canEdit }: { taskRef: TaskRef; chec
   );
 }
 
-// checklists of a task
 export function ChecklistSection({ taskRef, canEdit }: { taskRef: TaskRef; canEdit: boolean }) {
   const { data: checklists, isError, refetch } = useChecklists(taskRef);
   const createMutation = useCreateChecklist(taskRef);

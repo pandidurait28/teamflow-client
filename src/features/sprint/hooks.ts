@@ -16,7 +16,6 @@ import type { ApiClientError } from "@/api/axiosInstance";
 
 const sprintsKey = (projectId: string) => ["sprints", projectId] as const;
 
-// list sprints
 export function useSprints(workspaceId: string, projectId: string) {
   return useQuery({
     queryKey: sprintsKey(projectId),
@@ -38,33 +37,28 @@ function useSprintMutation<TData, TVars>(projectId: string, mutationFn: (vars: T
   });
 }
 
-// create sprint
 export function useCreateSprint(workspaceId: string, projectId: string) {
   return useSprintMutation<Sprint, void>(projectId, () => createSprint(workspaceId, projectId));
 }
 
-// update sprint
 export function useUpdateSprint(workspaceId: string, projectId: string) {
   return useSprintMutation<Sprint, UpdateSprintInput>(projectId, (input) =>
     updateSprint(workspaceId, projectId, input)
   );
 }
 
-// start sprint
 export function useStartSprint(workspaceId: string, projectId: string) {
   return useSprintMutation<Sprint, StartSprintInput>(projectId, (input) =>
     startSprint(workspaceId, projectId, input)
   );
 }
 
-// complete sprint
 export function useCompleteSprint(workspaceId: string, projectId: string) {
   return useSprintMutation<Sprint, CompleteSprintInput>(projectId, (input) =>
     completeSprint(workspaceId, projectId, input)
   );
 }
 
-// delete sprint
 export function useDeleteSprint(workspaceId: string, projectId: string) {
   return useSprintMutation<void, string>(projectId, (sprintId) => deleteSprint(workspaceId, projectId, sprintId));
 }

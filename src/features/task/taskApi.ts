@@ -55,13 +55,11 @@ export interface PlanTaskInput {
   beforeTaskId: string | null;
 }
 
-// list tasks
 export async function listTasks(workspaceId: string, projectId: string): Promise<TaskCard[]> {
   const response = await axiosInstance.get(base(workspaceId, projectId));
   return response.data;
 }
 
-// get task
 export async function getTask(workspaceId: string, projectId: string, taskId: string): Promise<TaskDetail> {
   const response = await axiosInstance.get(`${base(workspaceId, projectId)}/${taskId}`);
   return response.data;
@@ -73,7 +71,6 @@ export async function listTaskHistory(ref: TaskRef): Promise<TaskHistoryEntry[]>
   return response.data;
 }
 
-// create task
 export async function createTask(
   workspaceId: string,
   projectId: string,
@@ -83,7 +80,6 @@ export async function createTask(
   return response.data;
 }
 
-// update task
 export async function updateTask(
   workspaceId: string,
   projectId: string,
@@ -94,7 +90,6 @@ export async function updateTask(
   return response.data;
 }
 
-// move task
 export async function moveTask(
   workspaceId: string,
   projectId: string,
@@ -120,7 +115,6 @@ export async function planTask(
   return response.data;
 }
 
-// delete task
 export async function deleteTask(workspaceId: string, projectId: string, taskId: string): Promise<void> {
   await axiosInstance.delete(`${base(workspaceId, projectId)}/${taskId}`);
 }

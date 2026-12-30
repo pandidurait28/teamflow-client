@@ -33,7 +33,6 @@ export function OnboardingPage() {
   // set after step 1, so step 1 can't be repeated
   const [workspace, setWorkspace] = useState<WorkspaceMembership | null>(null);
 
-  // open the new workspace
   const finish = () => navigate(workspace ? `/w/${workspace.slug}/dashboard` : "/dashboard", { replace: true });
 
   return (

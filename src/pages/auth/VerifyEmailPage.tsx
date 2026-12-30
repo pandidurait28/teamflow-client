@@ -18,21 +18,17 @@ const tones = {
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
-  const [viewState, setViewState] = useState<ViewState>("verifying");
-  const [errorMessage, setErrorMessage] = useState(DEFAULT_ERROR);
+  const [viewState, setViewState] = useState<ViewState>(token ? "verifying" : "error");
+  const [errorMessage, setErrorMessage] = useState(
+    token ? DEFAULT_ERROR : "This verification link is missing a token."
+  );
 
   const verifyEmailMutation = useVerifyEmail();
   const hasRun = useRef(false);
 
   useEffect(() => {
-    if (hasRun.current) return;
+    if (hasRun.current || !token) return;
     hasRun.current = true;
-
-    if (!token) {
-      setViewState("error");
-      setErrorMessage("This verification link is missing a token.");
-      return;
-    }
 
     verifyEmailMutation.mutate(token, {
       onSuccess: () => setViewState("success"),

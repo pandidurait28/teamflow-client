@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { formatDueDate, isOverdue } from "@/lib/format";
 
-// column dot + name
 export function StatusCell({ name, color }: { name: string; color: string | null }) {
   return (
     <span className="flex min-w-0 items-center gap-2 text-ink-muted">

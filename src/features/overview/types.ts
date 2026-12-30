@@ -40,7 +40,6 @@ export interface ProjectProgress {
   // the first few, memberCount is everyone
   members: TaskUser[];
   memberCount: number;
-  // the active one
   sprint: {
     name: string;
     endDate: string | null;

@@ -13,25 +13,21 @@ import type {
 } from "@/features/workspace/types";
 import type { CreateWorkspaceInput } from "@/features/workspace/schemas";
 
-// add workspace
 export async function createWorkspace(input: CreateWorkspaceInput): Promise<WorkspaceMembership> {
   const response = await axiosInstance.post("/workspaces", input);
   return response.data;
 }
 
-// check slug
 export async function checkSlug(slug: string): Promise<SlugAvailableResponse> {
   const response = await axiosInstance.get("/workspaces/slug-available", { params: { slug } });
   return response.data;
 }
 
-// get workspace
 export async function getWorkspace(workspaceId: string): Promise<WorkspaceMembership> {
   const response = await axiosInstance.get(`/workspaces/${workspaceId}`);
   return response.data;
 }
 
-// update workspace
 export async function updateWorkspace(
   workspaceId: string,
   input: { name?: string; logoUrl?: string | null; timezone?: string }
@@ -46,13 +42,11 @@ export async function getInvitePreview(token: string): Promise<InvitePreview> {
   return response.data;
 }
 
-// accept invite
 export async function acceptInvite(token: string): Promise<AcceptInviteResponse> {
   const response = await axiosInstance.post("/workspaces/invites/accept", { token });
   return response.data;
 }
 
-// list members
 export async function listMembers(workspaceId: string): Promise<WorkspaceMember[]> {
   const response = await axiosInstance.get(`/workspaces/${workspaceId}/members`);
   return response.data;
@@ -63,7 +57,6 @@ export async function removeMember(workspaceId: string, userId: string): Promise
   await axiosInstance.delete(`/workspaces/${workspaceId}/members/${userId}`);
 }
 
-// change member role
 export async function changeMemberRole(
   workspaceId: string,
   userId: string,
@@ -73,13 +66,11 @@ export async function changeMemberRole(
   return response.data;
 }
 
-// list pending invites
 export async function listInvites(workspaceId: string): Promise<PendingInvite[]> {
   const response = await axiosInstance.get(`/workspaces/${workspaceId}/invites`);
   return response.data;
 }
 
-// invite member
 export async function inviteMember(
   workspaceId: string,
   input: InviteMemberInput
@@ -88,12 +79,10 @@ export async function inviteMember(
   return response.data;
 }
 
-// revoke invite
 export async function revokeInvite(workspaceId: string, inviteId: string): Promise<void> {
   await axiosInstance.delete(`/workspaces/${workspaceId}/invites/${inviteId}`);
 }
 
-// resend invite
 export async function resendInvite(workspaceId: string, inviteId: string): Promise<ResendInviteResponse> {
   const response = await axiosInstance.post(`/workspaces/${workspaceId}/invites/${inviteId}/resend`);
   return response.data;

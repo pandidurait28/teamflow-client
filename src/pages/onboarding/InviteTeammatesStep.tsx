@@ -84,7 +84,6 @@ function InviteForm({ workspace, roles, onDone }: InviteFormProps) {
     const onSubmit = async ({ invites }: FormValues) => {
         setServerErrors({});
 
-        // skip blank rows
         const filled = invites
             .map((row, index) => ({ ...row, index }))
             .filter((row) => row.email.trim() !== "");
@@ -145,7 +144,6 @@ function InviteForm({ workspace, roles, onDone }: InviteFormProps) {
             });
         }
 
-        // all done
         if (failedRows.length === 0) {
             onDone();
             return;

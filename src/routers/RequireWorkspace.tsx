@@ -20,7 +20,6 @@ export function RequireWorkspace() {
         }
     }, [user, accessToken, memberships, dispatch]);
 
-    // still loading memberships
     if (memberships === undefined) {
         return <div className="min-h-screen bg-canvas" />;
     }

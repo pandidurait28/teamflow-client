@@ -25,7 +25,6 @@ import type {
 import type { CreateWorkspaceInput } from "@/features/workspace/schemas";
 import type { ApiClientError } from "@/api/axiosInstance";
 
-// add workspace
 export function useCreateWorkspace(
   options?: UseMutationOptions<WorkspaceMembership, ApiClientError, CreateWorkspaceInput>
 ) {
@@ -54,14 +53,12 @@ export function useInvitePreview(token: string | null) {
   });
 }
 
-// accept invite
 export function useAcceptInvite(
   options?: UseMutationOptions<AcceptInviteResponse, ApiClientError, string>
 ) {
   return useMutation({ mutationFn: acceptInvite, ...options });
 }
 
-// invite member
 export function useInviteMember(
   workspaceId: string,
   options?: UseMutationOptions<InviteMemberResponse, ApiClientError, InviteMemberInput>
@@ -78,7 +75,6 @@ export const workspaceKeys = {
   myInvites: ["my-invites"] as const,
 };
 
-// members of a workspace
 export function useMembers(workspaceId: string, enabled = true) {
   return useQuery({
     queryKey: workspaceKeys.members(workspaceId),
@@ -96,7 +92,6 @@ export function usePendingInvites(workspaceId: string, enabled = true) {
   });
 }
 
-// change member role
 export function useChangeMemberRole(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation<unknown, ApiClientError, { userId: string; roleId: string }>({
@@ -114,7 +109,6 @@ export function useRemoveMember(workspaceId: string) {
   });
 }
 
-// revoke invite
 export function useRevokeInvite(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation<void, ApiClientError, string>({
@@ -123,7 +117,6 @@ export function useRevokeInvite(workspaceId: string) {
   });
 }
 
-// resend invite
 export function useResendInvite(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation<ResendInviteResponse, ApiClientError, string>({

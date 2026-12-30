@@ -30,7 +30,6 @@ export const taskKeys = {
   attachments: (projectId: string, taskId: string) => ["tasks", projectId, "attachments", taskId] as const,
 };
 
-// list tasks
 export function useTasks(workspaceId: string, projectId: string) {
   return useQuery({
     queryKey: taskKeys.list(projectId),
@@ -96,7 +95,6 @@ function useTaskMutation<TData, TVars>(
   });
 }
 
-// create task
 export function useCreateTask(
   workspaceId: string,
   projectId: string,
@@ -105,7 +103,6 @@ export function useCreateTask(
   return useTaskMutation(workspaceId, projectId, (input) => createTask(workspaceId, projectId, input), options);
 }
 
-// update task
 export function useUpdateTask(
   workspaceId: string,
   projectId: string,
@@ -120,7 +117,6 @@ export function useUpdateTask(
   );
 }
 
-// delete task
 export function useDeleteTask(
   workspaceId: string,
   projectId: string,

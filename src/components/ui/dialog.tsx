@@ -7,7 +7,6 @@ const Dialog = DialogPrimitive.Root
 const DialogTrigger = DialogPrimitive.Trigger
 const DialogClose = DialogPrimitive.Close
 
-// modal: rounded-lg, p-6, shadow-3
 function DialogContent({
   className,
   children,

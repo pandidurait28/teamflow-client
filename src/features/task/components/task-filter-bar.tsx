@@ -14,7 +14,6 @@ interface TaskFilterBarProps {
   epics: TaskCard[];
   // only given where tickets of several sprints are mixed
   sprints?: Sprint[];
-  // buttons on the right
   actions?: React.ReactNode;
   // short hint shown while a filter is on
   activeHint?: string;

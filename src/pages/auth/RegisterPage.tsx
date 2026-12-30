@@ -3,7 +3,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useLocation, Link } from "react-router";
 import { toast } from "sonner";
 import { AuthLayout } from "@/features/auth/components/auth-layout";
-import { SsoButtons, type SsoProvider } from "@/features/auth/components/sso-buttons";
 import { TextField } from "@/components/fields/textfield";
 import { Button } from "@/components/ui/button";
 import { registerSchema, type RegisterInput } from "@/features/auth/schemas";
@@ -54,11 +53,6 @@ export function RegisterPage() {
     });
   };
 
-  // Starts the OAuth flow on the backend. Change this path to match your API's SSO route.
-  const handleSso = (provider: SsoProvider) => {
-    window.location.href = `${import.meta.env.VITE_API_URL ?? ""}/auth/${provider}`;
-  };
-
   return (
     <AuthLayout
       title="Create your account"
@@ -72,9 +66,7 @@ export function RegisterPage() {
         </>
       }
     >
-      <SsoButtons onSelect={handleSso} disabled={registerMutation.isPending} />
-
-      <form className="mt-4 flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="grid grid-cols-2 gap-4">
           <TextField
             label="First name"

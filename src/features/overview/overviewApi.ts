@@ -3,7 +3,6 @@ import type { MyTasksView, SearchResults, TaskListItem, WorkspaceSummary } from 
 
 const base = (workspaceId: string) => `/workspaces/${workspaceId}/overview`;
 
-// my tasks across projects
 export async function listMyTasks(workspaceId: string, view: MyTasksView): Promise<TaskListItem[]> {
   const response = await axiosInstance.get(`${base(workspaceId)}/my-tasks`, { params: { view } });
   return response.data;

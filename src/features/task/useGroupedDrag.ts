@@ -125,7 +125,6 @@ export function useGroupedDrag(
     reset();
     const groupId = final && findGroup(id, final);
     if (!final || !groupId) return;
-    // dropped where it started
     if (saved[groupId]?.indexOf(id) === final[groupId].indexOf(id)) return;
     onDrop(id, groupId, final[groupId]);
   };

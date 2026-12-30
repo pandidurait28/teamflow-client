@@ -1,6 +1,6 @@
 import { useAppSelector } from "@/app/hooks"
 import { cn } from "@/lib/utils"
-import { useTheme } from "@/hooks/Usetheme"
+import { useTheme, type Theme } from "@/hooks/useTheme"
 import { Avatar } from "@/components/layout/avatar"
 import { useSignOut } from "@/features/auth/useSignOut"
 import {
@@ -48,7 +48,7 @@ export function UserMenu({ collapsed = false }: { collapsed?: boolean }) {
         <DropdownMenuLabel>Theme</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={theme}
-          onValueChange={(value) => setTheme(value as "light" | "dark" | "system")}
+          onValueChange={(value) => setTheme(value as Theme)}
         >
           <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>

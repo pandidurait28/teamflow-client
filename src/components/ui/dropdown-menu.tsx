@@ -8,7 +8,6 @@ const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 const DropdownMenuSub = DropdownMenuPrimitive.Sub
 
-// popover: surface-3, hairline, shadow-2, rounded-lg
 function DropdownMenuContent({
   className,
   sideOffset = 4,

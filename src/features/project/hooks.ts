@@ -30,7 +30,6 @@ export const projectKeys = {
   labels: (workspaceId: string, projectId: string) => ["projects", workspaceId, "labels", projectId] as const,
 };
 
-// list projects
 export function useProjects(workspaceId: string, archived = false) {
   return useQuery({
     queryKey: projectKeys.list(workspaceId, archived),
@@ -38,7 +37,6 @@ export function useProjects(workspaceId: string, archived = false) {
   });
 }
 
-// get project
 export function useProject(workspaceId: string, projectId: string) {
   return useQuery({
     queryKey: projectKeys.detail(workspaceId, projectId),
@@ -66,7 +64,6 @@ function useProjectMutation<TData, TVars>(
   });
 }
 
-// create project
 export function useCreateProject(
   workspaceId: string,
   options?: UseMutationOptions<ProjectDetail, ApiClientError, { name: string; key?: string; description?: string }>
@@ -74,7 +71,6 @@ export function useCreateProject(
   return useProjectMutation(workspaceId, (input) => createProject(workspaceId, input), options);
 }
 
-// update project
 export function useUpdateProject(
   workspaceId: string,
   projectId: string,
@@ -96,7 +92,6 @@ export function useUpdateProject(
   });
 }
 
-// delete project
 export function useDeleteProject(
   workspaceId: string,
   projectId: string,
@@ -119,7 +114,6 @@ export function useDeleteProject(
   });
 }
 
-// list project members
 export function useProjectMembers(workspaceId: string, projectId: string) {
   return useQuery({
     queryKey: projectKeys.members(workspaceId, projectId),
@@ -127,7 +121,6 @@ export function useProjectMembers(workspaceId: string, projectId: string) {
   });
 }
 
-// add project member
 export function useAddProjectMember(
   workspaceId: string,
   projectId: string,
@@ -136,7 +129,6 @@ export function useAddProjectMember(
   return useProjectMutation(workspaceId, (userId) => addProjectMember(workspaceId, projectId, userId), options);
 }
 
-// remove project member
 export function useRemoveProjectMember(
   workspaceId: string,
   projectId: string,
@@ -154,7 +146,6 @@ export function useWorkspaceMembers(workspaceId: string, enabled = true) {
   });
 }
 
-// labels of a project
 export function useLabels(workspaceId: string, projectId: string) {
   return useQuery({
     queryKey: projectKeys.labels(workspaceId, projectId),
@@ -162,7 +153,6 @@ export function useLabels(workspaceId: string, projectId: string) {
   });
 }
 
-// create label
 export function useCreateLabel(
   workspaceId: string,
   projectId: string,
@@ -188,14 +178,12 @@ export function useDeleteLabel(
   });
 }
 
-// add column
 export function useCreateColumn(workspaceId: string, projectId: string) {
   return useProjectMutation<BoardColumn, ColumnInput>(workspaceId, (input) =>
     createColumn(workspaceId, projectId, input)
   );
 }
 
-// rename or recolor column
 export function useUpdateColumn(workspaceId: string, projectId: string) {
   return useProjectMutation<BoardColumn, ColumnInput & { columnId: string }>(
     workspaceId,
@@ -203,14 +191,12 @@ export function useUpdateColumn(workspaceId: string, projectId: string) {
   );
 }
 
-// reorder columns
 export function useReorderColumns(workspaceId: string, projectId: string) {
   return useProjectMutation<BoardColumn[], string[]>(workspaceId, (columnIds) =>
     reorderColumns(workspaceId, projectId, columnIds)
   );
 }
 
-// delete column
 export function useDeleteColumn(workspaceId: string, projectId: string) {
   return useProjectMutation<void, string>(workspaceId, (columnId) =>
     deleteColumn(workspaceId, projectId, columnId)
